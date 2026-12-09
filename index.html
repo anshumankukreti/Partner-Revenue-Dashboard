@@ -185,7 +185,7 @@
   <header class="mrr-head" id="summary">
     <h1>Partner Revenue OND</h1>
     <p>December is projected at <b class="dash-skeleton" data-source="mrr_summary" data-field="oct_run_rate_arr" data-row="0">—</b> ARR (<b class="dash-skeleton" data-source="mrr_summary" data-field="oct_predicted" data-row="0">—</b> MRR), <b class="dash-skeleton" data-source="mrr_summary" data-field="arr_impact" data-row="0">—</b> ARR on November: <b class="dash-skeleton" data-source="mrr_summary" data-field="exp_arr" data-row="0">—</b> from expansion, <b class="dash-skeleton" data-source="mrr_summary" data-field="newob_arr" data-row="0">—</b> from new onboardings, <b class="dash-skeleton" data-source="mrr_summary" data-field="neg_arr" data-row="0">—</b> from churn and contraction.</p>
-    <p class="mrr-note">Revenue sources: September and October from the Finance Master Sheet (LARR with Future Billing, all values MRR); November (closed) and the December plan from the Spyne Partner Repository (OND Partner - Expansion tab), plus new onboardings from the New OB tab. <b>Build: Dec 8, 2026 (v16) — November = “Nov - Closed” on the repository sheet.</b> Where finance shows a different November, the partner is flagged in the November and December lists.</p>
+    <p class="mrr-note">Revenue sources: September and October from the Finance Master Sheet (LARR with Future Billing, all values MRR); November (closed) and the December plan from the Spyne Partner Repository (OND Partner - Expansion tab), plus new onboardings from the New OB tab. <b>Build: Dec 8, 2026 (v17) — November = “Nov - Closed” on the repository sheet.</b> Where finance shows a different November, the partner is flagged in the November and December lists.</p>
   </header>
 
   <section class="mrr-grid5" id="kpis">
@@ -442,7 +442,7 @@
 
   <section class="mrr-sec" id="pipeline">
     <h2 class="mrr-sech">New partner pipeline</h2>
-    <p>Qualified prospects (demo done) from the Reseller/Partner TAM + Pipeline sheet, tab Qualified L- Demo Done. Deals marked Signed and Closed, or at Agreement stage with 80–100% closure confidence, count as New OB revenue; New OB tab rows below 80–100% Dec confidence stay here (from the Partner New OB tab, or from the pipeline sheet until they are added there), so they and existing partners are left out here and nothing is counted twice. Potential ARR is as written on the sheet; blanks are not sized yet. Last CRM entry: HubSpot once it is connected; until then the latest date written in the row’s remarks or next steps.</p>
+    <p>Qualified prospects (demo done) from the Reseller/Partner TAM + Pipeline sheet, tab Qualified L- Demo Done. Deals marked Signed and Closed, or at Agreement stage with 80–100% closure confidence, count as New OB revenue; New OB tab rows below 80–100% Dec confidence stay here (from the Partner New OB tab, or from the pipeline sheet until they are added there), so they and existing partners are left out here and nothing is counted twice. Listed in descending order of closure confidence (&gt;80%, 50–80%, &lt;50%; no confidence set at the end). Potential ARR is as written on the sheet; blanks are not sized yet. Last CRM entry: HubSpot once it is connected; until then the latest date written in the row’s remarks or next steps.</p>
     <div class="mrr-mini">
       <div class="mrr-card mrr-pos" data-pstage="active" role="button" tabindex="0"><span class="mrr-win">Active pipeline (agreement, testing, intro call)</span><div class="mrr-val dash-skeleton" data-source="pipeline_counts" data-field="active_arr" data-row="0">—</div><span class="mrr-win"><span data-source="pipeline_counts" data-field="active_n" data-row="0">—</span> prospects · <span data-source="pipeline_counts" data-field="unsized_n" data-row="0">—</span> not sized</span></div>
       <div class="mrr-card" data-pstage="Agreement" role="button" tabindex="0"><span class="mrr-win">Agreement stage</span><div class="mrr-val dash-skeleton" data-source="pipeline_counts" data-field="agreement_arr" data-row="0">—</div><span class="mrr-win"><span data-source="pipeline_counts" data-field="agreement_n" data-row="0">—</span> prospects</span></div>
@@ -1083,7 +1083,9 @@
       const lastNote = dates.length ? new Date(Math.max(...dates)).toISOString().slice(0, 10) : '';
       out.push({ ...r, last_entry: r.crm_last_entry || lastNote, last_entry_src: r.crm_last_entry ? 'HubSpot' : lastNote ? 'latest date in the sheet notes' : '', status_group: g, status_rank: order[g], active: ['Agreement', 'Testing', 'Intro call'].includes(g), high_closure: />\s*80|80\s*-\s*100/.test(r.closure_pct) });
       });
-      return out.sort((a, b) => a.status_rank - b.status_rank || (b.potential_arr || 0) - (a.potential_arr || 0));
+      // Descending closure confidence: >80% first, then 50-80%, then <50%; deals with no confidence set go last.
+      const confRank = (c) => { const s = String(c || ''); return />\s*80|80\s*-\s*100/.test(s) ? 1 : /50\s*-\s*80/.test(s) ? 2 : /<\s*50|0\s*-\s*50|30\s*-\s*50/.test(s) ? 3 : 4; };
+      return out.sort((a, b) => confRank(a.closure_pct) - confRank(b.closure_pct) || a.status_rank - b.status_rank || (b.potential_arr || 0) - (a.potential_arr || 0));
     },
   });
 
