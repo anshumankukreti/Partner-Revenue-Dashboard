@@ -1041,7 +1041,7 @@
     description: 'Existing partners from the OND Partner - Expansion tab, plus the partners on the Partner New OB (Dec onwards) tab that are not already on the expansion tab, plus any pipeline deal marked Signed and Closed that is not on the New OB tab yet (MRR = its potential ARR ÷ 12 until the KAM adds it). New onboardings belong only to the New OB tab: if one also appears on the expansion tab, it is counted once, as a new onboarding, and flagged.',
     fn: (ond_sheet, newob_sheet, pipeline_sheet) => {
       // Only new onboardings at 80-100% Dec closure confidence (or closed) count as revenue; the rest stay in the pipeline.
-      const hiConf = (c) => /80\s*-\s*100|closed|>\s*80/i.test(String(c || ''));
+      const hiConf = (c) => /80\s*-\s*100|closed|>\s*80|^\s*100\s*%?\s*$/i.test(String(c || ''));
       const nob = newob_sheet.filter((r) => hiConf(r.dec_closure)).filter((r, i, a) => a.findIndex((x) => obKey(x.partner) === obKey(r.partner)) === i);
       const nobAll = new Set(newob_sheet.map((r) => obKey(r.partner)));
       const have = new Set(nob.map((r) => obKey(r.partner)));
@@ -1081,10 +1081,10 @@
       const today = new Date(); const dates = [];
       [r.remarks, r.next_steps, r.pilot_status].join(' ').replace(/(\d{1,2})(?:st|nd|rd|th)?\s*(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*/gi, (m0, dd, mm, off, all) => { if (/next|follow.?up\s*:|eta|by\s*$|scheduled|post\s*$/i.test(all.slice(Math.max(0, off - 28), off))) return m0; const d = new Date(Date.UTC(today.getUTCFullYear(), MON[mm.toLowerCase()], Number(dd))); if (d > today) d.setUTCFullYear(d.getUTCFullYear() - 1); if (today - d < 200 * 864e5) dates.push(d); return m0; });
       const lastNote = dates.length ? new Date(Math.max(...dates)).toISOString().slice(0, 10) : '';
-      out.push({ ...r, last_entry: r.crm_last_entry || lastNote, last_entry_src: r.crm_last_entry ? 'HubSpot' : lastNote ? 'latest date in the sheet notes' : '', status_group: g, status_rank: order[g], active: ['Agreement', 'Testing', 'Intro call'].includes(g), high_closure: />\s*80|80\s*-\s*100/.test(r.closure_pct) });
+      out.push({ ...r, last_entry: r.crm_last_entry || lastNote, last_entry_src: r.crm_last_entry ? 'HubSpot' : lastNote ? 'latest date in the sheet notes' : '', status_group: g, status_rank: order[g], active: ['Agreement', 'Testing', 'Intro call'].includes(g), high_closure: />\s*80|80\s*-\s*100|^\s*100\s*%?\s*$/.test(r.closure_pct) });
       });
       // Descending closure confidence: >80% first, then 50-80%, then <50%; deals with no confidence set go last.
-      const confRank = (c) => { const s = String(c || ''); return />\s*80|80\s*-\s*100/.test(s) ? 1 : /50\s*-\s*80/.test(s) ? 2 : /<\s*50|0\s*-\s*50|30\s*-\s*50/.test(s) ? 3 : 4; };
+      const confRank = (c) => { const s = String(c || ''); return />\s*80|80\s*-\s*100|^\s*100\s*%?\s*$/.test(s) ? 1 : /50\s*-\s*80/.test(s) ? 2 : /<\s*50|0\s*-\s*50|30\s*-\s*50/.test(s) ? 3 : 4; };
       return out.sort((a, b) => confRank(a.closure_pct) - confRank(b.closure_pct) || a.status_rank - b.status_rank || (b.potential_arr || 0) - (a.potential_arr || 0));
     },
   });
