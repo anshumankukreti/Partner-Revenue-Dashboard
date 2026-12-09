@@ -185,7 +185,7 @@
   <header class="mrr-head" id="summary">
     <h1>Partner Revenue OND</h1>
     <p>December is projected at <b class="dash-skeleton" data-source="mrr_summary" data-field="oct_run_rate_arr" data-row="0">—</b> ARR (<b class="dash-skeleton" data-source="mrr_summary" data-field="oct_predicted" data-row="0">—</b> MRR), <b class="dash-skeleton" data-source="mrr_summary" data-field="arr_impact" data-row="0">—</b> ARR on November: <b class="dash-skeleton" data-source="mrr_summary" data-field="exp_arr" data-row="0">—</b> from expansion, <b class="dash-skeleton" data-source="mrr_summary" data-field="newob_arr" data-row="0">—</b> from new onboardings, <b class="dash-skeleton" data-source="mrr_summary" data-field="neg_arr" data-row="0">—</b> from churn and contraction.</p>
-    <p class="mrr-note">Revenue sources: September and October from the Finance Master Sheet (LARR with Future Billing, all values MRR); November (closed) and the December plan from the Spyne Partner Repository (OND Partner - Expansion tab), plus new onboardings from the New OB tab. <b>Build: Dec 8, 2026 (v14) — November = “Nov - Closed” on the repository sheet.</b> Where finance shows a different November, the partner is flagged in the November and December lists.</p>
+    <p class="mrr-note">Revenue sources: September and October from the Finance Master Sheet (LARR with Future Billing, all values MRR); November (closed) and the December plan from the Spyne Partner Repository (OND Partner - Expansion tab), plus new onboardings from the New OB tab. <b>Build: Dec 8, 2026 (v16) — November = “Nov - Closed” on the repository sheet.</b> Where finance shows a different November, the partner is flagged in the November and December lists.</p>
   </header>
 
   <section class="mrr-grid5" id="kpis">
@@ -442,7 +442,7 @@
 
   <section class="mrr-sec" id="pipeline">
     <h2 class="mrr-sech">New partner pipeline</h2>
-    <p>Qualified prospects (demo done) from the Reseller/Partner TAM + Pipeline sheet, tab Qualified L- Demo Done. Deals marked Signed and Closed count as New OB revenue (from the Partner New OB tab, or from the pipeline sheet until they are added there), so they and existing partners are left out here and nothing is counted twice. Potential ARR is as written on the sheet; blanks are not sized yet. Last CRM entry: HubSpot once it is connected; until then the latest date written in the row’s remarks or next steps.</p>
+    <p>Qualified prospects (demo done) from the Reseller/Partner TAM + Pipeline sheet, tab Qualified L- Demo Done. Deals marked Signed and Closed, or at Agreement stage with 80–100% closure confidence, count as New OB revenue; New OB tab rows below 80–100% Dec confidence stay here (from the Partner New OB tab, or from the pipeline sheet until they are added there), so they and existing partners are left out here and nothing is counted twice. Potential ARR is as written on the sheet; blanks are not sized yet. Last CRM entry: HubSpot once it is connected; until then the latest date written in the row’s remarks or next steps.</p>
     <div class="mrr-mini">
       <div class="mrr-card mrr-pos" data-pstage="active" role="button" tabindex="0"><span class="mrr-win">Active pipeline (agreement, testing, intro call)</span><div class="mrr-val dash-skeleton" data-source="pipeline_counts" data-field="active_arr" data-row="0">—</div><span class="mrr-win"><span data-source="pipeline_counts" data-field="active_n" data-row="0">—</span> prospects · <span data-source="pipeline_counts" data-field="unsized_n" data-row="0">—</span> not sized</span></div>
       <div class="mrr-card" data-pstage="Agreement" role="button" tabindex="0"><span class="mrr-win">Agreement stage</span><div class="mrr-val dash-skeleton" data-source="pipeline_counts" data-field="agreement_arr" data-row="0">—</div><span class="mrr-win"><span data-source="pipeline_counts" data-field="agreement_n" data-row="0">—</span> prospects</span></div>
@@ -1040,16 +1040,19 @@
     title: 'OND partners plus new onboardings',
     description: 'Existing partners from the OND Partner - Expansion tab, plus the partners on the Partner New OB (Dec onwards) tab that are not already on the expansion tab, plus any pipeline deal marked Signed and Closed that is not on the New OB tab yet (MRR = its potential ARR ÷ 12 until the KAM adds it). New onboardings belong only to the New OB tab: if one also appears on the expansion tab, it is counted once, as a new onboarding, and flagged.',
     fn: (ond_sheet, newob_sheet, pipeline_sheet) => {
-      const nob = newob_sheet.filter((r, i, a) => a.findIndex((x) => obKey(x.partner) === obKey(r.partner)) === i);
+      // Only new onboardings at 80-100% Dec closure confidence (or closed) count as revenue; the rest stay in the pipeline.
+      const hiConf = (c) => /80\s*-\s*100|closed|>\s*80/i.test(String(c || ''));
+      const nob = newob_sheet.filter((r) => hiConf(r.dec_closure)).filter((r, i, a) => a.findIndex((x) => obKey(x.partner) === obKey(r.partner)) === i);
+      const nobAll = new Set(newob_sheet.map((r) => obKey(r.partner)));
       const have = new Set(nob.map((r) => obKey(r.partner)));
-      const signed = pipeline_sheet.filter((r) => /signed|closed/i.test(r.status) && !/not/i.test(r.status) && !have.has(obKey(r.company)))
+      const signed = pipeline_sheet.filter((r) => (/signed|closed/i.test(r.status) || (/agreement/i.test(r.status) && hiConf(r.closure_pct))) && !/not/i.test(r.status) && !nobAll.has(obKey(r.company)))
         .filter((r, i, a) => a.findIndex((x) => obKey(x.company) === obKey(r.company)) === i)
         .map((r) => {
           const sp = (r.sub_product || '').toLowerCase(), mrr = (r.potential_arr || 0) / 12;
           const mods = [/image/.test(sp) && 'Images', /360/.test(sp) && '360 spin', /\+\s*v\b|video/.test(sp) && 'Video', /sales/.test(sp) && 'Sales agent', /service/.test(sp) && 'Service agent', /acq|apprais/.test(sp) && 'Acquisition agent'].filter(Boolean);
           return { sr_no: null, new_ob: true, from_pipeline: true, partner: r.company, enterprise_ids: '', region: r.region, billing_type: '', product: r.product, kam: r.closure_poc, modules: mods.join(', '),
             images_live: /image/.test(sp), spin360_live: /360/.test(sp), video_live: /\+\s*v\b|video/.test(sp), jul_mrr: 0, aug_mrr: 0, sep_mrr: 0, oct_predicted: mrr, dec_forecast: null, dec_arr: mrr * 12,
-            closure: 'Closed', dec_closure: 'Closed', blocker: '', lever: 'Signed in the pipeline sheet; not on the New OB tab yet (MRR = potential ARR ÷ 12 until the KAM confirms).', cross_sell_product: '', expansion_opportunity: '', expansion_remarks: '', jul_raw: null };
+            closure: 'Closed', dec_closure: 'Closed', blocker: '', lever: (/agreement/i.test(r.status) ? 'Agreement stage' : 'Signed') + ' in the pipeline sheet; not on the New OB tab yet (MRR = potential ARR ÷ 12 until the KAM confirms).', cross_sell_product: '', expansion_opportunity: '', expansion_remarks: '', jul_raw: null };
         });
       const obKeys = new Set([...nob.map((r) => obKey(r.partner)), ...signed.map((r) => obKey(r.partner))]);
       const dup = new Set(ond_sheet.filter((r) => obKeys.has(obKey(r.partner))).map((r) => obKey(r.partner)));
