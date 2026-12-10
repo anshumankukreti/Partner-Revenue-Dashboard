@@ -194,7 +194,7 @@
   <header class="mrr-head" id="summary">
     <h1>Partner Revenue OND</h1>
     <p>December is projected at <b class="dash-skeleton" data-source="mrr_summary" data-field="oct_run_rate_arr" data-row="0">—</b> ARR (<b class="dash-skeleton" data-source="mrr_summary" data-field="oct_predicted" data-row="0">—</b> MRR), <b class="dash-skeleton" data-source="mrr_summary" data-field="arr_impact" data-row="0">—</b> ARR on November: <b class="dash-skeleton" data-source="mrr_summary" data-field="exp_arr" data-row="0">—</b> from expansion, <b class="dash-skeleton" data-source="mrr_summary" data-field="newob_arr" data-row="0">—</b> from new onboardings, <b class="dash-skeleton" data-source="mrr_summary" data-field="neg_arr" data-row="0">—</b> from churn and contraction.</p>
-    <p class="mrr-note">Sources: Finance Master Sheet (Sep–Oct) · Partner Repository (Nov closed, Dec plan, New OB) · Build Dec 8, 2026 (v19)</p>
+    <p class="mrr-note">Sources: Finance Master Sheet (Sep–Oct) · Partner Repository (Nov closed, Dec plan, New OB) · Build Dec 8, 2026 (v20)</p>
   </header>
 
   <section class="mrr-grid5" id="kpis">
@@ -267,37 +267,25 @@
     </article>
   </section>
 
-  <h2 class="mrr-subhead">December vs November: ARR movement (ARR = MRR × 12)</h2>
+  <h2 class="mrr-subhead">December vs November</h2>
   <section class="mrr-grid5" id="movement">
-    <article class="mrr-card mrr-pos" id="exparr" data-drill="exparr" data-panel="drill-movement">
-      <h2>Expansion ARR</h2>
-      <span class="mrr-win">Existing partners growing in December</span>
-      <div class="mrr-val dash-skeleton" data-source="mrr_summary" data-field="exp_arr" data-row="0">—</div>
-      <div class="mrr-mrr">MRR <span data-source="mrr_summary" data-field="exp_mrr" data-row="0">—</span></div>
-      <div class="mrr-sub"><span data-source="mrr_summary" data-field="n_exp" data-row="0">—</span> partners</div>
-    </article>
-    <article class="mrr-card mrr-pos" id="newobarr" data-drill="newobarr" data-panel="drill-movement">
-      <h2>New onboarding ARR</h2>
-      <span class="mrr-win">New partners live in December</span>
-      <div class="mrr-val dash-skeleton" data-source="mrr_summary" data-field="newob_arr" data-row="0">—</div>
-      <div class="mrr-mrr">MRR <span data-source="mrr_summary" data-field="newob_mrr" data-row="0">—</span></div>
-      <div class="mrr-sub"><span data-source="mrr_summary" data-field="n_newob" data-row="0">—</span> partners</div>
-    </article>
-    <article class="mrr-card mrr-neg" id="negarr" data-drill="negarr" data-panel="drill-movement">
-      <h2>Churn and contraction ARR</h2>
-      <span class="mrr-win">Partners shrinking or at $0 in December</span>
-      <div class="mrr-val dash-skeleton" data-source="mrr_summary" data-field="neg_arr" data-row="0">—</div>
-      <div class="mrr-mrr">MRR <span data-source="mrr_summary" data-field="neg_mrr" data-row="0">—</span></div>
-      <div class="mrr-sub">Churn <span data-source="mrr_summary" data-field="churn_arr" data-row="0">—</span> ARR / <span data-source="mrr_summary" data-field="churn_mrr" data-row="0">—</span> MRR (<span data-source="mrr_summary" data-field="n_churn" data-row="0">—</span>)<br>Contraction <span data-source="mrr_summary" data-field="contraction_arr" data-row="0">—</span> ARR / <span data-source="mrr_summary" data-field="contraction_mrr" data-row="0">—</span> MRR (<span data-source="mrr_summary" data-field="n_contraction" data-row="0">—</span>)</div>
-    </article>
-    <article class="mrr-card mrr-accent" id="arrimpact" data-drill="arrimpact" data-panel="drill-movement">
-      <h2>Net ARR change, December vs November</h2>
-      <span class="mrr-win">Expansion + new onboardings − churn and contraction</span>
-      <div class="mrr-val dash-skeleton" data-source="mrr_summary" data-field="arr_impact" data-row="0">—</div>
-      <div class="mrr-mrr">MRR <span data-source="mrr_summary" data-field="mrr_delta" data-row="0">—</span></div>
-      <div class="mrr-sub">December run-rate ARR <span data-source="mrr_summary" data-field="oct_run_rate_arr" data-row="0">—</span> · MRR <span data-source="mrr_summary" data-field="oct_predicted" data-row="0">—</span></div>
+    <article class="mrr-card mrr-brief-card" id="arrimpact" data-drill="arrimpact" data-panel="drill-movement">
+      <div class="mrr-brief">
+        <div><span class="mrr-win">Expansion</span><b class="mrr-up" data-source="mrr_summary" data-field="exp_arr" data-row="0">—</b><span class="mrr-win"><span data-source="mrr_summary" data-field="n_exp" data-row="0">—</span> partners</span></div>
+        <div><span class="mrr-win">New onboardings</span><b data-source="mrr_summary" data-field="newob_arr" data-row="0">—</b><span class="mrr-win"><span data-source="mrr_summary" data-field="n_newob" data-row="0">—</span> partners</span></div>
+        <div><span class="mrr-win">Churn &amp; contraction</span><b data-source="mrr_summary" data-field="neg_arr" data-row="0">—</b><span class="mrr-win"><span data-source="mrr_summary" data-field="n_churn" data-row="0">—</span> churn · <span data-source="mrr_summary" data-field="n_contraction" data-row="0">—</span> contraction</span></div>
+        <div class="t"><span class="mrr-win">Net ARR change</span><b data-source="mrr_summary" data-field="arr_impact" data-row="0">—</b><span class="mrr-win">Dec <span data-source="mrr_summary" data-field="oct_run_rate_arr" data-row="0">—</span> ARR</span></div>
+      </div>
     </article>
   </section>
+  <style>
+    #movement { grid-template-columns: 1fr; }
+    .mrr-brief { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: var(--cds-gap-md, 1rem); }
+    .mrr-brief > div { display: flex; flex-direction: column; gap: 2px; }
+    .mrr-brief b { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; }
+    .mrr-brief > div.t { border-left: 1px solid var(--color-border-line, #ddd); padding-left: var(--cds-gap-md, 1rem); }
+    .mrr-brief-card { min-height: 0 !important; }
+  </style>
   <div class="mrr-drill" id="drill-movement" hidden></div>
 
   <section class="mrr-sec" id="actions">
