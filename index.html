@@ -194,7 +194,7 @@
   <header class="mrr-head" id="summary">
     <h1>Partnership Revenue Dashboard</h1>
     <p>December is projected at <b class="dash-skeleton" data-source="mrr_summary" data-field="oct_run_rate_arr" data-row="0">—</b> ARR (<b class="dash-skeleton" data-source="mrr_summary" data-field="oct_predicted" data-row="0">—</b> MRR), <b class="dash-skeleton" data-source="mrr_summary" data-field="arr_impact" data-row="0">—</b> ARR on November: <b class="dash-skeleton" data-source="mrr_summary" data-field="exp_arr" data-row="0">—</b> from expansion, <b class="dash-skeleton" data-source="mrr_summary" data-field="newob_arr" data-row="0">—</b> from new onboardings, <b class="dash-skeleton" data-source="mrr_summary" data-field="neg_arr" data-row="0">—</b> from churn and contraction.</p>
-    <p class="mrr-note">Sources: Finance Master Sheet (Sep–Oct) · Partner Repository (Nov closed, Dec plan, New OB) · Build Dec 8, 2026 (v24)</p>
+    <p class="mrr-note">Sources: Finance Master Sheet (Sep–Oct) · Partner Repository (Nov closed, Dec plan, New OB) · Build Dec 8, 2026 (v25)</p>
   </header>
 
   <section class="mrr-grid5" id="kpis">
@@ -2668,7 +2668,7 @@
     return HUBSPOT[k] || HUBSPOT[s] || HUBSPOT[k.replace(/s$/, '')] || ''; };
   const conf = (c) => { const s = String(c || ''); return /closed/i.test(s) ? 4 : /80\s*-\s*100|>\s*80|^\s*100/.test(s) ? 3 : /50\s*-\s*80/.test(s) ? 2 : /<\s*50|30\s*-\s*50|0\s*-\s*50/.test(s) ? 1 : 0; };
   const M = ['jan', 'feb', 'mar'], MN = ['January', 'February', 'March'];
-  const COMP = { exp: 'Expansion (incl. upsell / cross-sell)', nob: 'New OB', neg: 'Churn / contraction' };
+  const COMP = { exp: 'Expansion', nob: 'New OB', neg: 'Churn / contraction' };
   let filt = 'all', q = '', tcase = 'Expected', pick = null;
 
   function build() {
