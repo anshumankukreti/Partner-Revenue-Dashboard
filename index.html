@@ -194,7 +194,7 @@
   <header class="mrr-head" id="summary">
     <h1>Partner Revenue OND</h1>
     <p>December is projected at <b class="dash-skeleton" data-source="mrr_summary" data-field="oct_run_rate_arr" data-row="0">—</b> ARR (<b class="dash-skeleton" data-source="mrr_summary" data-field="oct_predicted" data-row="0">—</b> MRR), <b class="dash-skeleton" data-source="mrr_summary" data-field="arr_impact" data-row="0">—</b> ARR on November: <b class="dash-skeleton" data-source="mrr_summary" data-field="exp_arr" data-row="0">—</b> from expansion, <b class="dash-skeleton" data-source="mrr_summary" data-field="newob_arr" data-row="0">—</b> from new onboardings, <b class="dash-skeleton" data-source="mrr_summary" data-field="neg_arr" data-row="0">—</b> from churn and contraction.</p>
-    <p class="mrr-note">Sources: Finance Master Sheet (Sep–Oct) · Partner Repository (Nov closed, Dec plan, New OB) · Build Dec 8, 2026 (v17)</p>
+    <p class="mrr-note">Sources: Finance Master Sheet (Sep–Oct) · Partner Repository (Nov closed, Dec plan, New OB) · Build Dec 8, 2026 (v18)</p>
   </header>
 
   <section class="mrr-grid5" id="kpis">
@@ -2415,6 +2415,43 @@
     const t = document.getElementById('loaded-at');
     if (t) t.textContent = 'Loaded ' + new Date().toLocaleString();
   });
+</script>
+<style>
+  /* Declutter: section explanations hide behind an (i) button; long table text shows 2 lines until clicked */
+  .mrr-info-hidden { display: none !important; }
+  .mrr-info-btn { font: inherit; font-size: .72rem; line-height: 1; margin-left: .45em; width: 1.35em; height: 1.35em; border-radius: 50%; border: 1px solid var(--color-border-line, #ccc); background: var(--color-panel, #fff); color: var(--color-fg-muted, #666); cursor: pointer; vertical-align: middle; padding: 0; }
+  .mrr-info-btn[aria-expanded=true] { background: var(--color-fg, #222); color: var(--color-bg, #fff); }
+  .mrr-clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; white-space: normal !important; }
+  .mrr-clamp.open { -webkit-line-clamp: unset; display: block; }
+  .mrr-clamp:not(.open):hover { color: var(--color-fg, #222); }
+</style>
+<script>
+(() => {
+  const NOTES = ['.mrr-head .mrr-note', '.mrr-sec > p', '.mrr-chart-card > p', '#actionable > .mrr-note'];
+  document.querySelectorAll(NOTES.join(',')).forEach((p) => {
+    if (p.dataset.infoDone) return; p.dataset.infoDone = '1';
+    let h = p.previousElementSibling;
+    while (h && !/^H[1-4]$/.test(h.tagName)) h = h.previousElementSibling;
+    if (!h) { const head = p.closest('.mrr-head'); h = head && head.querySelector('h1'); }
+    if (!h) return;
+    p.classList.add('mrr-info-hidden');
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'mrr-info-btn'; b.textContent = 'i';
+    b.title = 'How this section works'; b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-label', 'Show explanation');
+    b.addEventListener('click', (e) => { e.stopPropagation(); const open = p.classList.toggle('mrr-info-hidden') === false; b.setAttribute('aria-expanded', String(open)); });
+    h.append(b);
+  });
+  const clampCells = () => document.querySelectorAll('.mrr-tbl td.txt, .mrr-tbl td.txt2, .mrr-tbl td.wrap').forEach((td) => {
+    if (td.querySelector(':scope > .mrr-clamp') || !td.textContent || td.textContent.length < 90) return;
+    if (td.querySelector('textarea, select, input')) return;
+    const d = document.createElement('div'); d.className = 'mrr-clamp'; d.title = 'Click to expand';
+    while (td.firstChild) d.append(td.firstChild);
+    td.append(d);
+    d.addEventListener('click', () => d.classList.toggle('open'));
+  });
+  let t = null;
+  new MutationObserver(() => { clearTimeout(t); t = setTimeout(clampCells, 60); }).observe(document.body, { childList: true, subtree: true });
+  clampCells();
+})();
 </script>
 </body>
 </html>
