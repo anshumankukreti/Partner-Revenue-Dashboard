@@ -194,7 +194,7 @@
   <header class="mrr-head" id="summary">
     <h1>Partnership Revenue Dashboard</h1>
     <p>December is projected at <b class="dash-skeleton" data-source="mrr_summary" data-field="oct_run_rate_arr" data-row="0">—</b> ARR (<b class="dash-skeleton" data-source="mrr_summary" data-field="oct_predicted" data-row="0">—</b> MRR), <b class="dash-skeleton" data-source="mrr_summary" data-field="arr_impact" data-row="0">—</b> ARR on November: <b class="dash-skeleton" data-source="mrr_summary" data-field="exp_arr" data-row="0">—</b> from expansion, <b class="dash-skeleton" data-source="mrr_summary" data-field="newob_arr" data-row="0">—</b> from new onboardings, <b class="dash-skeleton" data-source="mrr_summary" data-field="neg_arr" data-row="0">—</b> from churn and contraction.</p>
-    <p class="mrr-note">Sources: Finance Master Sheet (Sep–Oct) · Partner Repository (Nov closed, Dec plan, New OB) · Build Dec 8, 2026 (v23)</p>
+    <p class="mrr-note">Sources: Finance Master Sheet (Sep–Oct) · Partner Repository (Nov closed, Dec plan, New OB) · Build Dec 8, 2026 (v24)</p>
   </header>
 
   <section class="mrr-grid5" id="kpis">
@@ -2621,7 +2621,7 @@
 </style>
 <section id="jfm" aria-label="January to March plan">
   <div class="jfm-cards" id="jfm-cards"></div>
-  <p class="jfm-rule"><b>How the plan is built:</b> every number is clickable and opens its partners below. <b>Expansion on live partners</b> follows each partner’s Sep→Dec monthly velocity (partners live the month before, Dec closure confidence above 50%). <b>Upsell / cross-sell</b> is the Expansion Opportunity (Dec/Jan) plus the products in the Cross sell/Upsell column, spread over Jan–Mar on accounts above 50% confidence. Expansion is then paced so the monthly net add rises from $400K (Jan) to $525K (Feb) to $650K (Mar) ARR. <b>New OB</b> ramps each deal 25% → 50% → 75% → 100% of its potential ARR: December onboardings reach 100% in March, pipeline deals above 50% confidence start at 25% in January. Confidence and “what’s moving” come from the repository sheet, the pipeline sheet, Arali calls and HubSpot activity. Targets are ARR added per month from the “Final - Member-wise Mar exit” tab. ARR = MRR × 12.</p>
+  <p class="jfm-rule"><b>How the plan is built:</b> every number is clickable and opens its partners below. <b>Expansion</b> is one number per month for partners live the month before: each partner’s Sep→Dec monthly velocity plus its upsell / cross-sell (Expansion Opportunity and the products in the Cross sell/Upsell column), spread over Jan–Mar on accounts above 50% Dec closure confidence. Expansion is then paced so the monthly net add rises from $400K (Jan) to $525K (Feb) to $650K (Mar) ARR. <b>New OB</b> ramps each deal 25% → 50% → 75% → 100% of its potential ARR: December onboardings reach 100% in March, pipeline deals above 50% confidence start at 25% in January. Confidence and “what’s moving” come from the repository sheet, the pipeline sheet, Arali calls and HubSpot activity. Targets are ARR added per month from the “Final - Member-wise Mar exit” tab. ARR = MRR × 12.</p>
   <div class="mrr-sec" id="jfm-targets">
     <h2 class="mrr-subhead">Plan vs Mar'27 exit targets</h2>
     <div class="mrr-chips" id="jfm-case" role="group" aria-label="Target case" style="margin-top:.6rem"></div>
@@ -2668,7 +2668,7 @@
     return HUBSPOT[k] || HUBSPOT[s] || HUBSPOT[k.replace(/s$/, '')] || ''; };
   const conf = (c) => { const s = String(c || ''); return /closed/i.test(s) ? 4 : /80\s*-\s*100|>\s*80|^\s*100/.test(s) ? 3 : /50\s*-\s*80/.test(s) ? 2 : /<\s*50|30\s*-\s*50|0\s*-\s*50/.test(s) ? 1 : 0; };
   const M = ['jan', 'feb', 'mar'], MN = ['January', 'February', 'March'];
-  const COMP = { live: 'Expansion · live partners', ups: 'Upsell / cross-sell', nob: 'New OB', neg: 'Churn / contraction' };
+  const COMP = { exp: 'Expansion (incl. upsell / cross-sell)', nob: 'New OB', neg: 'Churn / contraction' };
   let filt = 'all', q = '', tcase = 'Expected', pick = null;
 
   function build() {
@@ -2740,17 +2740,17 @@
   const val = (r) => {
     if (!pick || (pick.m == null && !pick.comp)) return r.add;
     const ms = pick.m == null ? [0, 1, 2] : [pick.m];
-    return ms.reduce((t, i) => t + (pick.comp ? r.inc[i][pick.comp] : Object.values(r.inc[i]).reduce((a, b) => a + b, 0)), 0) * 12;
+    return ms.reduce((t, i) => t + (pick.comp ? (pick.comp === 'exp' ? r.inc[i].live + r.inc[i].ups : r.inc[i][pick.comp]) : Object.values(r.inc[i]).reduce((a, b) => a + b, 0)), 0) * 12;
   };
   const setPick = (p) => { pick = p; draw(); document.getElementById('jfm-list').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
 
   function card(i, rows) {
-    const s = (c) => rows.reduce((t, r) => t + r.inc[i][c], 0) * 12;
+    const s = (c) => rows.reduce((t, r) => t + (c === 'exp' ? r.inc[i].live + r.inc[i].ups : r.inc[i][c]), 0) * 12;
     const tot = rows.reduce((t, r) => t + r[M[i]], 0) * 12;
     const line = (c, cls) => '<div class="r" data-pick="' + i + ':' + c + '"><span>' + COMP[c] + '</span><b class="' + cls + '">' + signedUsd(s(c)) + '</b></div>';
     return '<article class="mrr-card' + (i === 2 ? ' mrr-focus' : '') + '"><h2 data-pick="' + i + ':">' + MN[i] + ' ARR (plan)</h2><div class="mrr-val" data-pick="' + i + ':">' + usd(tot) + '</div>' +
-      '<div class="mrr-mrr">MRR <span>' + usd(tot / 12) + '</span></div><div class="mrr-split">' + line('live', 'mrr-up') + line('ups', 'mrr-up') + line('nob', 'mrr-up') + line('neg', 'mrr-down') +
-      '<div class="r t" data-pick="' + i + ':"><span>Net add vs ' + (i ? MN[i - 1].slice(0, 3) : 'Dec') + '</span><b>' + signedUsd(s('live') + s('ups') + s('nob') + s('neg')) + '</b></div></div></article>';
+      '<div class="mrr-mrr">MRR <span>' + usd(tot / 12) + '</span></div><div class="mrr-split">' + line('exp', 'mrr-up') + line('nob', 'mrr-up') + line('neg', 'mrr-down') +
+      '<div class="r t" data-pick="' + i + ':"><span>Net add vs ' + (i ? MN[i - 1].slice(0, 3) : 'Dec') + '</span><b>' + signedUsd(s('exp') + s('nob') + s('neg')) + '</b></div></div></article>';
   }
 
   function drawTargets(rows) {
