@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Partner Revenue OND</title>
+<title>Partnership Revenue Dashboard</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📈</text></svg>">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
 <style>
@@ -192,9 +192,9 @@
 
 <div class="mrr">
   <header class="mrr-head" id="summary">
-    <h1>Partner Revenue OND</h1>
+    <h1>Partnership Revenue Dashboard</h1>
     <p>December is projected at <b class="dash-skeleton" data-source="mrr_summary" data-field="oct_run_rate_arr" data-row="0">—</b> ARR (<b class="dash-skeleton" data-source="mrr_summary" data-field="oct_predicted" data-row="0">—</b> MRR), <b class="dash-skeleton" data-source="mrr_summary" data-field="arr_impact" data-row="0">—</b> ARR on November: <b class="dash-skeleton" data-source="mrr_summary" data-field="exp_arr" data-row="0">—</b> from expansion, <b class="dash-skeleton" data-source="mrr_summary" data-field="newob_arr" data-row="0">—</b> from new onboardings, <b class="dash-skeleton" data-source="mrr_summary" data-field="neg_arr" data-row="0">—</b> from churn and contraction.</p>
-    <p class="mrr-note">Sources: Finance Master Sheet (Sep–Oct) · Partner Repository (Nov closed, Dec plan, New OB) · Build Dec 8, 2026 (v21)</p>
+    <p class="mrr-note">Sources: Finance Master Sheet (Sep–Oct) · Partner Repository (Nov closed, Dec plan, New OB) · Build Dec 8, 2026 (v22)</p>
   </header>
 
   <section class="mrr-grid5" id="kpis">
@@ -906,12 +906,13 @@
           cross_sell_product: cellAt(r, iCross).trim() === '-' ? '' : cellAt(r, iCross).trim(),
           exp_opp_mrr: iOpp >= 0 ? money(r[iOpp]) || 0 : 0,
           product: cellAt(r, iProdO).trim(),
+          kam: cellAt(r, head.findIndex((h) => /^kam/i.test(h))).trim(),
           expansion_opportunity: cellAt(r, iExp).trim(),
           expansion_remarks: cellAt(r, iExpR).trim(),
           jul_raw: iJulRaw >= 0 ? money(r[iJulRaw]) : null,
         }));
       return {
-        columns: ['sr_no', 'new_ob', 'exp_opp_mrr', 'partner', 'enterprise_ids', 'region', 'billing_type', 'jul_mrr', 'aug_mrr', 'sep_mrr', 'oct_predicted', 'dec_forecast', 'closure', 'dec_closure', 'blocker', 'lever', 'cross_sell_product', 'expansion_opportunity', 'expansion_remarks', 'jul_raw'],
+        columns: ['sr_no', 'new_ob', 'exp_opp_mrr', 'partner', 'enterprise_ids', 'region', 'billing_type', 'jul_mrr', 'aug_mrr', 'sep_mrr', 'oct_predicted', 'dec_forecast', 'closure', 'dec_closure', 'blocker', 'lever', 'cross_sell_product', 'expansion_opportunity', 'expansion_remarks', 'jul_raw', 'product', 'kam'],
         rows: out,
         meta: [{ label: 'File', value: a.title || '' }],
       };
@@ -2469,7 +2470,13 @@
 </style>
 <section id="jfm" aria-label="January to March plan">
   <div class="jfm-cards" id="jfm-cards"></div>
-  <p class="jfm-rule"><b>How the plan is built:</b> existing partners grow (or shrink) by their average monthly change from Sep to Dec, only where Dec closure confidence is above 50%; the Expansion Opportunity (Dec/Jan) for those accounts is added in equal thirds over January–March. New onboardings ramp in 25% steps of their potential ARR (Dec 25% → Mar 100%); pipeline deals above 50% closure confidence start at 25% in January. Confidence and “what’s moving” come from the repository sheet, the pipeline sheet, Arali calls and HubSpot activity. ARR = MRR × 12.</p>
+  <p class="jfm-rule"><b>How the plan is built:</b> existing partners grow (or shrink) by their average monthly change from Sep to Dec, only where Dec closure confidence is above 50%; the Expansion Opportunity (Dec/Jan) for those accounts is added in equal thirds over January–March. New onboardings ramp in 25% steps of their potential ARR (Dec 25% → Mar 100%); pipeline deals above 50% closure confidence start at 25% in January. Confidence and “what’s moving” come from the repository sheet, the pipeline sheet, Arali calls and HubSpot activity. Targets are ARR added per month from the “Final - Member-wise Mar exit” tab of the Partnership OND Targets sheet; expansion is matched to KAM pods by the KAM Lead on the expansion tab. ARR = MRR × 12.</p>
+  <div class="mrr-sec" id="jfm-targets">
+    <h2 class="mrr-subhead">Plan vs Mar'27 exit targets</h2>
+    <div class="mrr-chips" id="jfm-case" role="group" aria-label="Target case" style="margin-top:.6rem"></div>
+    <div class="mrr-tbox"><table class="mrr-tbl" id="jfm-tt"><thead><tr><th>Period</th><th class="num">Expansion ARR (plan)</th><th class="num">Target</th><th class="num">Gap</th><th class="num">New OB ARR (plan)</th><th class="num">Target</th><th class="num">Gap</th><th class="num">Total (plan)</th><th class="num">Target</th><th class="num">Gap</th></tr></thead><tbody></tbody></table></div>
+    <div class="mrr-tbox" style="margin-top:.75rem"><table class="mrr-tbl" id="jfm-pod"><thead><tr><th>KAM pod (expansion, Jan–Mar)</th><th class="num">Plan</th><th class="num">Target</th><th class="num">Gap</th><th>Accounts driving it</th></tr></thead><tbody></tbody></table></div>
+  </div>
   <div class="mrr-tools">
     <div class="mrr-chips" id="jfm-chips" role="group" aria-label="Show"></div>
     <input class="mrr-search" type="search" id="jfm-search" placeholder="Search partners" aria-label="Search partners">
@@ -2508,10 +2515,11 @@
     const pipe = pl.status === 'ok' ? pl.data : [];
     const conn = new Map((pc.status === 'ok' ? pc.data : []).map((r) => [r.partner, r]));
     const potByKey = new Map(pipe.filter((r) => r.potential_arr).map((r) => [key(r.company), r.potential_arr / 12]));
+    const os = dash.data('ond_sheet'); const kamBy = new Map((os.status === 'ok' ? os.data : []).map((x) => [x.partner, x.kam || '']));
     const rows = [];
     fr.data.forEach((r) => {
       const sep = r.jul_mrr || 0, dec = r.oct_predicted || 0, c = conn.get(r.partner) || {};
-      const o = { partner: r.partner, product: r.product, region: r.region, dec };
+      const o = { partner: r.partner, product: r.product, region: r.region, dec, sep, kam: kamBy.get(r.partner) || '' };
       if (r.new_ob) {
         const pot = Math.max(potByKey.get(key(r.partner)) || 0, dec); const f0 = pot ? dec / pot : 1;
         M.forEach((m, i) => { o[m] = pot ? Math.min(1, f0 + 0.25 * (i + 1)) * pot : dec; });
@@ -2536,7 +2544,7 @@
       const k = key(r.company); if (!k || have.has(k) || seen.has(k)) return; seen.add(k);
       if (conf(r.closure_pct) < 2 || /drop|hold|dormant|not interested/i.test(r.status)) return;
       const pot = (r.potential_arr || 0) / 12, hs = hsFor(r.company, r.website);
-      const o = { partner: r.company, product: r.product, region: r.region, dec: 0, kind: 'Pipeline', confidence: r.closure_pct, unsized: !pot,
+      const o = { partner: r.company, product: r.product, region: r.region, dec: 0, sep: 0, kam: r.closure_poc || '', kind: 'Pipeline', confidence: r.closure_pct, unsized: !pot,
         basis: pot ? 'Ramp 25% (Jan) → 75% (Mar) of ' + usd(pot * 12) + ' ARR' : 'Potential ARR not sized on the pipeline sheet',
         signal: [hs && 'HubSpot ' + fmtDay(hs), r.next_steps || r.remarks].filter(Boolean).join(' · '), stale: hs && (Date.now() - new Date(hs)) > 30 * 864e5 };
       M.forEach((m, i) => { o[m] = pot * 0.25 * (i + 1); });
@@ -2557,6 +2565,37 @@
       '<div class="r t"><span>Net vs ' + prev + '</span><b>' + signedUsd(e + n + g) + '</b></div></div></article>';
   }
 
+  // Targets: "Final - Member-wise Mar exit" tab, Partnership OND Targets sheet (ARR added per month)
+  const TARGETS = {
+    Expected: { exp: [270000, 300000, 330000], nob: [280000, 380000, 420000], exit: 2850224, pod: { Rupesh: 510000, Kamran: 390000 } },
+    Worst: { exp: [202500, 225000, 247500], nob: [210000, 285000, 315000], exit: 2162724, pod: { Rupesh: 382500, Kamran: 292500 } },
+    Best: { exp: [337500, 375000, 412500], nob: [350000, 475000, 525000], exit: 3537724, pod: { Rupesh: 637500, Kamran: 487500 } },
+  };
+  let tcase = 'Expected';
+  function drawTargets(rows) {
+    const T = TARGETS[tcase]; const cs = document.getElementById('jfm-case');
+    if (!cs.childElementCount) Object.keys(TARGETS).forEach((k) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.v = k; b.textContent = k + ' case'; b.addEventListener('click', () => { tcase = k; draw(); }); cs.append(b); });
+    cs.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === tcase)));
+    const delta = (kinds, a, b) => rows.filter((r) => kinds.includes(r.kind)).reduce((t, r) => t + (r[a] - r[b]) * 12, 0);
+    const ms = [['January', 'jan', 'dec'], ['February', 'feb', 'jan'], ['March', 'mar', 'feb']];
+    const lines = ms.map(([l, a, b], i) => [l, delta(['Existing'], a, b), T.exp[i], delta(['New OB', 'Pipeline'], a, b), T.nob[i]]);
+    const sumI = (i) => lines.reduce((t, x) => t + x[i], 0);
+    lines.push(['Jan–Mar total', sumI(1), sumI(2), sumI(3), sumI(4)]);
+    const exitPlan = rows.reduce((t, r) => t + (r.mar - (r.sep || 0)) * 12, 0);
+    const gap = (p, t) => '<td class="num ' + (p - t >= 0 ? 'mrr-up' : 'mrr-down') + '">' + signedUsd(p - t) + '</td>';
+    const tb = document.querySelector('#jfm-tt tbody');
+    tb.innerHTML = lines.map(([l, e, et, n, nt], i) => '<tr' + (i === 3 ? ' style="font-weight:600"' : '') + '><td>' + l + '</td><td class="num">' + signedUsd(e) + '</td><td class="num">' + usd(et) + '</td>' + gap(e, et) +
+      '<td class="num">' + signedUsd(n) + '</td><td class="num">' + usd(nt) + '</td>' + gap(n, nt) + '<td class="num">' + signedUsd(e + n) + '</td><td class="num">' + usd(et + nt) + '</td>' + gap(e + n, et + nt) + '</tr>').join('') +
+      '<tr style="font-weight:600"><td>Mar\u201927 exit (ARR added Oct\u2013Mar)</td><td colspan="6" class="mrr-muted">Sep run-rate ' + usd(rows.reduce((t, r) => t + (r.sep || 0) * 12, 0)) + ' \u2192 Mar ' + usd(rows.reduce((t, r) => t + r.mar * 12, 0)) + '</td><td class="num">' + signedUsd(exitPlan) + '</td><td class="num">' + usd(T.exit) + '</td>' + gap(exitPlan, T.exit) + '</tr>';
+    const pb = document.querySelector('#jfm-pod tbody');
+    pb.innerHTML = [['Rupesh', 'Rupesh pod (Rupesh Rawat + Karan Vir)'], ['Kamran', 'Kamran pod (Mohammad Kamran + Prashant)']].map(([k, label]) => {
+      const rs = rows.filter((r) => r.kind === 'Existing' && new RegExp(k, 'i').test(r.kam));
+      const p = rs.reduce((t, r) => t + r.add, 0);
+      const top = rs.filter((r) => Math.abs(r.add) >= 6).sort((a, b) => Math.abs(b.add) - Math.abs(a.add)).slice(0, 4).map((r) => r.partner + ' ' + signedUsd(r.add)).join(', ');
+      return '<tr><td class="name">' + label + '</td><td class="num">' + signedUsd(p) + '</td><td class="num">' + usd(T.pod[k]) + '</td>' + gap(p, T.pod[k]) + '<td class="txt2">' + (top || '\u2014') + '</td></tr>';
+    }).join('');
+  }
+
   function draw() {
     if (!root.classList.contains('jfm-mode')) return;
     const rows = build(); const tb = document.querySelector('#jfm-table tbody'), tf = document.querySelector('#jfm-table tfoot');
@@ -2565,6 +2604,7 @@
     document.getElementById('jfm-cards').innerHTML = card('January', sum('jan'), 'Dec', rows, 'jan', 'dec') + card('February', sum('feb'), 'Jan', rows, 'feb', 'jan') + card('March', sum('mar'), 'Feb', rows, 'mar', 'feb') +
       '<article class="mrr-card mrr-accent"><h2>Q1 ARR added</h2><div class="mrr-val">' + signedUsd((sum('mar') - sum('dec')) * 12) + '</div><div class="mrr-mrr">Dec ' + usd(sum('dec') * 12) + ' → Mar ' + usd(sum('mar') * 12) + '</div>' +
       '<div class="mrr-sub">' + rows.filter((r) => r.unsized).length + ' pipeline deals above 50% are not sized yet and add $0</div></article>';
+    drawTargets(rows);
     const chips = document.getElementById('jfm-chips');
     if (!chips.childElementCount) [['all', 'All'], ['Existing', 'Existing partners'], ['New OB', 'New OB'], ['Pipeline', 'Pipeline >50%'], ['down', 'Shrinking']].forEach(([v, l]) => {
       const b = document.createElement('button'); b.type = 'button'; b.dataset.v = v; b.textContent = l; b.addEventListener('click', () => { filt = v; draw(); }); chips.append(b); });
