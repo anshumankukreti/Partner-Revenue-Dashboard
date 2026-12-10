@@ -194,7 +194,7 @@
   <header class="mrr-head" id="summary">
     <h1>Partnership Revenue Dashboard</h1>
     <p>December is projected at <b class="dash-skeleton" data-source="mrr_summary" data-field="oct_run_rate_arr" data-row="0">—</b> ARR (<b class="dash-skeleton" data-source="mrr_summary" data-field="oct_predicted" data-row="0">—</b> MRR), <b class="dash-skeleton" data-source="mrr_summary" data-field="arr_impact" data-row="0">—</b> ARR on November: <b class="dash-skeleton" data-source="mrr_summary" data-field="exp_arr" data-row="0">—</b> from expansion, <b class="dash-skeleton" data-source="mrr_summary" data-field="newob_arr" data-row="0">—</b> from new onboardings, <b class="dash-skeleton" data-source="mrr_summary" data-field="neg_arr" data-row="0">—</b> from churn and contraction.</p>
-    <p class="mrr-note">Sources: Finance Master Sheet (Sep–Oct) · Partner Repository (Nov closed, Dec plan, New OB) · Build Dec 8, 2026 (v22)</p>
+    <p class="mrr-note">Sources: Finance Master Sheet (Sep–Oct) · Partner Repository (Nov closed, Dec plan, New OB) · Build Dec 8, 2026 (v23)</p>
   </header>
 
   <section class="mrr-grid5" id="kpis">
@@ -2468,29 +2468,11 @@
   #jfm .jfm-kind { display: inline-block; font-size: .7rem; padding: 0 .4em; border-radius: 4px; border: 1px solid var(--color-border-line, #ccc); color: var(--color-fg-muted, #666); white-space: nowrap; }
   #jfm .jfm-stale { color: var(--color-warn, #b26b00); }
 </style>
-<section id="jfm" aria-label="January to March plan">
-  <div class="jfm-cards" id="jfm-cards"></div>
-  <p class="jfm-rule"><b>How the plan is built:</b> existing partners grow (or shrink) by their average monthly change from Sep to Dec, only where Dec closure confidence is above 50%; the Expansion Opportunity (Dec/Jan) for those accounts is added in equal thirds over January–March. New onboardings ramp in 25% steps of their potential ARR (Dec 25% → Mar 100%); pipeline deals above 50% closure confidence start at 25% in January. Confidence and “what’s moving” come from the repository sheet, the pipeline sheet, Arali calls and HubSpot activity. Targets are ARR added per month from the “Final - Member-wise Mar exit” tab of the Partnership OND Targets sheet; expansion is matched to KAM pods by the KAM Lead on the expansion tab. ARR = MRR × 12.</p>
-  <div class="mrr-sec" id="jfm-targets">
-    <h2 class="mrr-subhead">Plan vs Mar'27 exit targets</h2>
-    <div class="mrr-chips" id="jfm-case" role="group" aria-label="Target case" style="margin-top:.6rem"></div>
-    <div class="mrr-tbox"><table class="mrr-tbl" id="jfm-tt"><thead><tr><th>Period</th><th class="num">Expansion ARR (plan)</th><th class="num">Target</th><th class="num">Gap</th><th class="num">New OB ARR (plan)</th><th class="num">Target</th><th class="num">Gap</th><th class="num">Total (plan)</th><th class="num">Target</th><th class="num">Gap</th></tr></thead><tbody></tbody></table></div>
-    <div class="mrr-tbox" style="margin-top:.75rem"><table class="mrr-tbl" id="jfm-pod"><thead><tr><th>KAM pod (expansion, Jan–Mar)</th><th class="num">Plan</th><th class="num">Target</th><th class="num">Gap</th><th>Accounts driving it</th></tr></thead><tbody></tbody></table></div>
-  </div>
-  <div class="mrr-tools">
-    <div class="mrr-chips" id="jfm-chips" role="group" aria-label="Show"></div>
-    <input class="mrr-search" type="search" id="jfm-search" placeholder="Search partners" aria-label="Search partners">
-  </div>
-  <div class="mrr-tbox"><table class="mrr-tbl" id="jfm-table">
-    <thead><tr><th>#</th><th>Partner</th><th>Type</th><th class="num">Dec ARR</th><th class="num">Jan ARR</th><th class="num">Feb ARR</th><th class="num">Mar ARR</th><th class="num">Added Dec → Mar</th><th>Basis</th><th>Confidence</th><th>What’s moving</th></tr></thead>
-    <tbody></tbody><tfoot></tfoot>
-  </table></div>
-</section>
+<!-- earlier Jan–Mar view removed; the current one is further down -->
 <script>
 (() => {
   const root = document.querySelector('.mrr'); const jfm = document.getElementById('jfm');
-  if (!root || !jfm) return;
-  root.append(jfm);
+  return; // replaced by the newer Jan–Mar view below
   // view switch in the header: December plan | Jan–Mar plan (linkable as #jan-mar)
   const h1 = document.querySelector('#summary h1');
   const nav = document.createElement('nav'); nav.className = 'mrr-views'; nav.setAttribute('aria-label', 'Plan view');
@@ -2623,6 +2605,211 @@
     const tot = (k) => list.reduce((t, r) => t + r[k] * 12, 0);
     tf.innerHTML = '<tr><td></td><td>Total (' + list.length + ')</td><td></td>' + ['dec', 'jan', 'feb', 'mar'].map((m) => '<td class="num">' + usd(tot(m)) + '</td>').join('') + '<td class="num">' + signedUsd(tot('mar') - tot('dec')) + '</td><td></td><td></td><td></td></tr>';
   }
+  document.getElementById('jfm-search').addEventListener('input', (e) => { q = e.target.value.trim().toLowerCase(); draw(); });
+  dash.onData(() => draw());
+  setView();
+})();
+</script>
+<style>
+  #jfm [data-pick] { cursor: pointer; border-radius: 6px; }
+  #jfm [data-pick]:hover { background: color-mix(in srgb, var(--color-fg, #000) 6%, transparent); }
+  #jfm [data-pick].on { outline: 2px solid var(--color-fg, #222); outline-offset: 1px; }
+  #jfm .mrr-split .r { padding: 1px 4px; }
+  #jfm .jfm-cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+  #jfm-pickbar { display: flex; align-items: center; gap: .6rem; font-size: var(--cds-font-size-caption, .8rem); }
+  #jfm-pickbar button { font: inherit; font-size: .75rem; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--color-border-line, #ccc); background: var(--color-panel, #fff); cursor: pointer; }
+</style>
+<section id="jfm" aria-label="January to March plan">
+  <div class="jfm-cards" id="jfm-cards"></div>
+  <p class="jfm-rule"><b>How the plan is built:</b> every number is clickable and opens its partners below. <b>Expansion on live partners</b> follows each partner’s Sep→Dec monthly velocity (partners live the month before, Dec closure confidence above 50%). <b>Upsell / cross-sell</b> is the Expansion Opportunity (Dec/Jan) plus the products in the Cross sell/Upsell column, spread over Jan–Mar on accounts above 50% confidence. Expansion is then paced so the monthly net add rises from $400K (Jan) to $525K (Feb) to $650K (Mar) ARR. <b>New OB</b> ramps each deal 25% → 50% → 75% → 100% of its potential ARR: December onboardings reach 100% in March, pipeline deals above 50% confidence start at 25% in January. Confidence and “what’s moving” come from the repository sheet, the pipeline sheet, Arali calls and HubSpot activity. Targets are ARR added per month from the “Final - Member-wise Mar exit” tab. ARR = MRR × 12.</p>
+  <div class="mrr-sec" id="jfm-targets">
+    <h2 class="mrr-subhead">Plan vs Mar'27 exit targets</h2>
+    <div class="mrr-chips" id="jfm-case" role="group" aria-label="Target case" style="margin-top:.6rem"></div>
+    <div class="mrr-tbox"><table class="mrr-tbl" id="jfm-tt"><thead><tr><th>Period</th><th class="num">Expansion ARR (plan)</th><th class="num">Target</th><th class="num">Gap</th><th class="num">New OB ARR (plan)</th><th class="num">Target</th><th class="num">Gap</th><th class="num">Total (plan)</th><th class="num">Target</th><th class="num">Gap</th></tr></thead><tbody></tbody></table></div>
+    <div class="mrr-tbox" style="margin-top:.75rem"><table class="mrr-tbl" id="jfm-pod"><thead><tr><th>KAM pod (expansion, Jan–Mar)</th><th class="num">Plan</th><th class="num">Target</th><th class="num">Gap</th><th>Accounts driving it</th></tr></thead><tbody></tbody></table></div>
+  </div>
+  <div id="jfm-list">
+    <div id="jfm-pickbar"><b id="jfm-picklabel">All partners</b><button type="button" id="jfm-clear" hidden>Show all</button></div>
+    <div class="mrr-tools" style="margin-top:.5rem">
+      <div class="mrr-chips" id="jfm-chips" role="group" aria-label="Show"></div>
+      <input class="mrr-search" type="search" id="jfm-search" placeholder="Search partners" aria-label="Search partners">
+    </div>
+    <div class="mrr-tbox"><table class="mrr-tbl" id="jfm-table">
+      <thead><tr><th>#</th><th>Partner</th><th>Type</th><th class="num">Dec ARR</th><th class="num">Jan ARR</th><th class="num">Feb ARR</th><th class="num">Mar ARR</th><th class="num" id="jfm-addh">Added Dec → Mar</th><th>Basis</th><th>Confidence</th><th>What’s moving</th></tr></thead>
+      <tbody></tbody><tfoot></tfoot>
+    </table></div>
+  </div>
+</section>
+<script>
+(() => {
+  const root = document.querySelector('.mrr'); const jfm = document.getElementById('jfm');
+  if (!root || !jfm) return;
+  root.append(jfm);
+  const h1 = document.querySelector('#summary h1');
+  const nav = document.createElement('nav'); nav.className = 'mrr-views'; nav.setAttribute('aria-label', 'Plan view');
+  nav.innerHTML = '<a href="#dec">December plan</a><a href="#jan-mar">Jan–Mar plan</a>';
+  h1.after(nav);
+  const setView = () => { const j = location.hash === '#jan-mar'; root.classList.toggle('jfm-mode', j);
+    nav.querySelectorAll('a').forEach((a) => a.setAttribute('aria-current', String((a.getAttribute('href') === '#jan-mar') === j ? 'page' : 'false'))); if (j) draw(); };
+  window.addEventListener('hashchange', setView);
+
+  // Net ARR added per month the plan is paced to (Jan, Feb, Mar)
+  const MONTH_NET = [400000, 525000, 650000];
+  // HubSpot last activity on pipeline / new-OB accounts (read Dec 10, 2026)
+  const HUBSPOT = { useautofocus: '2026-12-09', chollickphoto: '2026-12-01', onsitelot: '2026-12-09', ezeecredit: '2026-12-07', synergypartner: '2026-11-26', iad: '2026-12-08', volie: '2026-12-03', agileauto: '2026-12-10', acvauction: '2026-12-07', clientcommand: '2026-10-27', strategicsource: '2026-11-23' };
+  // Targets: "Final - Member-wise Mar exit" tab, Partnership OND Targets sheet (ARR added per month)
+  const TARGETS = {
+    Expected: { exp: [270000, 300000, 330000], nob: [280000, 380000, 420000], exit: 2850224, pod: { Rupesh: 510000, Kamran: 390000 } },
+    Worst: { exp: [202500, 225000, 247500], nob: [210000, 285000, 315000], exit: 2162724, pod: { Rupesh: 382500, Kamran: 292500 } },
+    Best: { exp: [337500, 375000, 412500], nob: [350000, 475000, 525000], exit: 3537724, pod: { Rupesh: 637500, Kamran: 487500 } },
+  };
+  const key = (x) => (typeof obKey === 'function' ? obKey(x) : String(x || '').toLowerCase().replace(/[^a-z0-9]/g, ''));
+  const hsFor = (name, site) => { const k = key(name); const s = String(site || '').toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').split(/[./]/)[0];
+    return HUBSPOT[k] || HUBSPOT[s] || HUBSPOT[k.replace(/s$/, '')] || ''; };
+  const conf = (c) => { const s = String(c || ''); return /closed/i.test(s) ? 4 : /80\s*-\s*100|>\s*80|^\s*100/.test(s) ? 3 : /50\s*-\s*80/.test(s) ? 2 : /<\s*50|30\s*-\s*50|0\s*-\s*50/.test(s) ? 1 : 0; };
+  const M = ['jan', 'feb', 'mar'], MN = ['January', 'February', 'March'];
+  const COMP = { live: 'Expansion · live partners', ups: 'Upsell / cross-sell', nob: 'New OB', neg: 'Churn / contraction' };
+  let filt = 'all', q = '', tcase = 'Expected', pick = null;
+
+  function build() {
+    const fr = dash.data('fin_rev'), pl = dash.data('pipeline_sheet'), pc = dash.data('partner_connect'), os = dash.data('ond_sheet');
+    if (fr.status !== 'ok') return null;
+    const pipe = pl.status === 'ok' ? pl.data : [];
+    const conn = new Map((pc.status === 'ok' ? pc.data : []).map((r) => [r.partner, r]));
+    const ond = new Map((os.status === 'ok' ? os.data : []).map((x) => [x.partner, x]));
+    const potByKey = new Map(pipe.filter((r) => r.potential_arr).map((r) => [key(r.company), r.potential_arr / 12]));
+    const rows = [];
+    const zero = () => ({ live: 0, ups: 0, nob: 0, neg: 0 });
+    fr.data.forEach((r) => {
+      const sep = r.jul_mrr || 0, nov = r.sep_mrr || 0, dec = r.oct_predicted || 0, c = conn.get(r.partner) || {}, od = ond.get(r.partner) || {};
+      const o = { partner: r.partner, product: r.product, region: r.region, dec, sep, kam: od.kam || '', inc: M.map(zero) };
+      if (r.new_ob) {
+        const pot = Math.max(potByKey.get(key(r.partner)) || 0, dec); const f0 = pot ? Math.max(0.25, Math.round((dec / pot) * 4) / 4) : 1;
+        let prev = dec; M.forEach((m, i) => { const v = pot ? Math.min(1, f0 + 0.25 * (i + 1)) * pot : dec; o.inc[i].nob = v - prev; prev = v; });
+        Object.assign(o, { kind: 'New OB', basis: pot && f0 < 1 ? 'Ramp ' + Math.round(f0 * 100) + '% (Dec) → ' + Math.round(Math.min(1, f0 + 0.75) * 100) + '% (Mar) of ' + usd(pot * 12) + ' potential ARR' : 'At full potential ARR',
+          confidence: r.dec_closure || '', signal: [hsFor(r.partner) && 'HubSpot ' + fmtDay(hsFor(r.partner)), c.next_step].filter(Boolean).join(' · ') });
+      } else if (r.phased_churn) {
+        o.inc[0].neg = -dec;
+        Object.assign(o, { kind: 'Existing', basis: 'Phased churn: $0 from January', confidence: r.dec_closure || '', signal: c.summary || '' });
+      } else {
+        const v = (dec - sep) / 3, hi = conf(r.dec_closure) >= 2, live = nov >= 0.5 || dec >= 0.5;
+        const opp = hi ? (r.exp_opp_mrr || 0) : 0, xs = typeof xsClean === 'function' ? xsClean(od.cross_sell_product) : [];
+        const step = Math.abs(v) < 5 ? 0 : (hi && live ? v : Math.min(0, v));
+        let cur = dec; M.forEach((m, i) => {
+          const up = Math.max(0, step); const nxt = Math.max(0, cur + step + opp / 3);
+          o.inc[i].live = up; o.inc[i].ups = opp / 3; o.inc[i].neg = nxt - cur - up - opp / 3; cur = nxt; });
+        Object.assign(o, { kind: 'Existing', xs,
+          basis: [Math.abs(step) < 0.5 ? 'Flat at Dec' : (step > 0 ? '+' : '−') + usd(Math.abs(step) * 12) + ' ARR/mo velocity', opp ? 'upsell/cross-sell ' + usd(opp * 12) + ' ARR' + (xs.length ? ' (' + xs.join(', ') + ')' : '') : '', !hi && v >= 5 ? 'growth not counted (confidence ≤50%)' : ''].filter(Boolean).join(' · '),
+          confidence: [r.dec_closure, c.arali_rag && 'Arali ' + (c.arali_rag === 'No recent update' ? 'no recent call' : c.arali_rag)].filter(Boolean).join(' · '),
+          signal: [c.last_connect && fmtDay(c.last_connect), c.next_step || c.summary].filter(Boolean).join(' · ') });
+      }
+      rows.push(o);
+    });
+    const have = new Set(fr.data.map((r) => key(r.partner))); const seen = new Set();
+    const nb = dash.data('newob_sheet');
+    (nb.status === 'ok' ? nb.data : []).forEach((r) => {
+      const k = key(r.partner); if (!k || have.has(k) || conf(r.dec_closure) < 2) return; have.add(k);
+      const decTab = r.oct_predicted || 0, pot = Math.max(potByKey.get(k) || 0, decTab); if (!pot) return;
+      const f0 = Math.max(0.25, Math.round((decTab / pot) * 4) / 4), c = conn.get(r.partner) || {};
+      const o = { partner: r.partner, product: r.product, region: r.region, dec: 0, sep: 0, kam: r.kam || '', kind: 'New OB', inc: M.map(zero), confidence: r.dec_closure,
+        basis: 'Not counted in Dec (confidence ' + r.dec_closure + '); ramp ' + Math.round(Math.min(1, f0 + 0.25) * 100) + '% (Jan) → ' + Math.round(Math.min(1, f0 + 0.75) * 100) + '% (Mar) of ' + usd(pot * 12) + ' potential ARR',
+        signal: [hsFor(r.partner) && 'HubSpot ' + fmtDay(hsFor(r.partner)), c.next_step].filter(Boolean).join(' · ') };
+      let prev = 0; M.forEach((m, i) => { const v = Math.min(1, f0 + 0.25 * (i + 1)) * pot; o.inc[i].nob = v - prev; prev = v; });
+      rows.push(o);
+    });
+    pipe.forEach((r) => {
+      const k = key(r.company); if (!k || have.has(k) || seen.has(k)) return; seen.add(k);
+      if (conf(r.closure_pct) < 2 || /drop|hold|dormant|not interested/i.test(r.status)) return;
+      const pot = (r.potential_arr || 0) / 12, hs = hsFor(r.company, r.website);
+      const o = { partner: r.company, product: r.product, region: r.region, dec: 0, sep: 0, kam: r.closure_poc || '', kind: 'Pipeline', confidence: r.closure_pct, unsized: !pot, inc: M.map(zero),
+        basis: pot ? 'Ramp 25% (Jan) → 50% → 75% (Mar) of ' + usd(pot * 12) + ' potential ARR' : 'Potential ARR not sized on the pipeline sheet',
+        signal: [hs && 'HubSpot ' + fmtDay(hs), r.next_steps || r.remarks].filter(Boolean).join(' · '), stale: hs && (Date.now() - new Date(hs)) > 30 * 864e5 };
+      M.forEach((m, i) => { o.inc[i].nob = pot * 0.25; });
+      rows.push(o);
+    });
+    M.forEach((m, i) => {
+      const sum = (c) => rows.reduce((t, r) => t + r.inc[i][c], 0) * 12;
+      const room = MONTH_NET[i] - sum('nob') - sum('neg'), raw = sum('live') + sum('ups');
+      const f = raw > 0 ? Math.max(0, Math.min(1, room / raw)) : 1;
+      rows.forEach((r) => { r.inc[i].live *= f; r.inc[i].ups *= f; });
+    });
+    rows.forEach((o) => { let cur = o.dec; M.forEach((m, i) => { const x = o.inc[i]; cur = Math.max(0, cur + x.live + x.ups + x.nob + x.neg); o[m] = cur; }); o.add = (o.mar - o.dec) * 12; });
+    const out = rows.filter((o) => [o.dec, o.jan, o.feb, o.mar].some((x) => Math.abs(x) >= 0.5)); out.unsized = rows.filter((r) => r.unsized).length; return out;
+  }
+
+  const val = (r) => {
+    if (!pick || (pick.m == null && !pick.comp)) return r.add;
+    const ms = pick.m == null ? [0, 1, 2] : [pick.m];
+    return ms.reduce((t, i) => t + (pick.comp ? r.inc[i][pick.comp] : Object.values(r.inc[i]).reduce((a, b) => a + b, 0)), 0) * 12;
+  };
+  const setPick = (p) => { pick = p; draw(); document.getElementById('jfm-list').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+
+  function card(i, rows) {
+    const s = (c) => rows.reduce((t, r) => t + r.inc[i][c], 0) * 12;
+    const tot = rows.reduce((t, r) => t + r[M[i]], 0) * 12;
+    const line = (c, cls) => '<div class="r" data-pick="' + i + ':' + c + '"><span>' + COMP[c] + '</span><b class="' + cls + '">' + signedUsd(s(c)) + '</b></div>';
+    return '<article class="mrr-card' + (i === 2 ? ' mrr-focus' : '') + '"><h2 data-pick="' + i + ':">' + MN[i] + ' ARR (plan)</h2><div class="mrr-val" data-pick="' + i + ':">' + usd(tot) + '</div>' +
+      '<div class="mrr-mrr">MRR <span>' + usd(tot / 12) + '</span></div><div class="mrr-split">' + line('live', 'mrr-up') + line('ups', 'mrr-up') + line('nob', 'mrr-up') + line('neg', 'mrr-down') +
+      '<div class="r t" data-pick="' + i + ':"><span>Net add vs ' + (i ? MN[i - 1].slice(0, 3) : 'Dec') + '</span><b>' + signedUsd(s('live') + s('ups') + s('nob') + s('neg')) + '</b></div></div></article>';
+  }
+
+  function drawTargets(rows) {
+    const T = TARGETS[tcase]; const cs = document.getElementById('jfm-case');
+    if (!cs.childElementCount) Object.keys(TARGETS).forEach((k) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.v = k; b.textContent = k + ' case'; b.addEventListener('click', () => { tcase = k; draw(); }); cs.append(b); });
+    cs.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === tcase)));
+    const s = (i, cs2) => rows.reduce((t, r) => t + cs2.reduce((a, c) => a + r.inc[i][c], 0), 0) * 12;
+    const lines = [0, 1, 2].map((i) => [MN[i], s(i, ['live', 'ups', 'neg']), T.exp[i], s(i, ['nob']), T.nob[i], i]);
+    const sumI = (k) => lines.reduce((t, x) => t + x[k], 0);
+    lines.push(['Jan–Mar total', sumI(1), sumI(2), sumI(3), sumI(4), '']);
+    const exitPlan = rows.reduce((t, r) => t + (r.mar - (r.sep || 0)) * 12, 0);
+    const gap = (p, t) => '<td class="num ' + (p - t >= 0 ? 'mrr-up' : 'mrr-down') + '">' + signedUsd(p - t) + '</td>';
+    document.querySelector('#jfm-tt tbody').innerHTML = lines.map(([l, e, et, n, nt, i]) => '<tr data-pick="' + i + ':"' + (i === '' ? ' style="font-weight:600"' : '') + '><td>' + l + '</td><td class="num">' + signedUsd(e) + '</td><td class="num">' + usd(et) + '</td>' + gap(e, et) +
+      '<td class="num">' + signedUsd(n) + '</td><td class="num">' + usd(nt) + '</td>' + gap(n, nt) + '<td class="num">' + signedUsd(e + n) + '</td><td class="num">' + usd(et + nt) + '</td>' + gap(e + n, et + nt) + '</tr>').join('') +
+      '<tr data-pick=":" style="font-weight:600"><td>Mar’27 exit (ARR added Oct–Mar)</td><td colspan="6" class="mrr-muted">Sep run-rate ' + usd(rows.reduce((t, r) => t + (r.sep || 0) * 12, 0)) + ' → Mar ' + usd(rows.reduce((t, r) => t + r.mar * 12, 0)) + '</td><td class="num">' + signedUsd(exitPlan) + '</td><td class="num">' + usd(T.exit) + '</td>' + gap(exitPlan, T.exit) + '</tr>';
+    document.querySelector('#jfm-pod tbody').innerHTML = [['Rupesh', 'Rupesh pod (Rupesh Rawat + Karan Vir)'], ['Kamran', 'Kamran pod (Mohammad Kamran + Prashant)']].map(([k, label]) => {
+      const rs = rows.filter((r) => r.kind === 'Existing' && new RegExp(k, 'i').test(r.kam));
+      const p = rs.reduce((t, r) => t + r.add, 0);
+      const top = rs.filter((r) => Math.abs(r.add) >= 6).sort((a, b) => Math.abs(b.add) - Math.abs(a.add)).slice(0, 4).map((r) => r.partner + ' ' + signedUsd(r.add)).join(', ');
+      return '<tr data-pick="::' + k + '"><td class="name">' + label + '</td><td class="num">' + signedUsd(p) + '</td><td class="num">' + usd(T.pod[k]) + '</td>' + gap(p, T.pod[k]) + '<td class="txt2">' + (top || '—') + '</td></tr>';
+    }).join('');
+  }
+
+  function draw() {
+    if (!root.classList.contains('jfm-mode')) return;
+    const rows = build(); const tb = document.querySelector('#jfm-table tbody'), tf = document.querySelector('#jfm-table tfoot');
+    if (!rows) { tb.innerHTML = '<tr><td colspan="11" class="dash-skeleton">Loading…</td></tr>'; return; }
+    const q1 = rows.reduce((t, r) => t + r.add, 0);
+    document.getElementById('jfm-cards').innerHTML = card(0, rows) + card(1, rows) + card(2, rows) +
+      '<article class="mrr-card mrr-accent" data-pick=":"><h2>Q1 ARR added</h2><div class="mrr-val">' + signedUsd(q1) + '</div><div class="mrr-mrr">Dec ' + usd(rows.reduce((t, r) => t + r.dec * 12, 0)) + ' → Mar ' + usd(rows.reduce((t, r) => t + r.mar * 12, 0)) + '</div>' +
+      '<div class="mrr-sub">' + rows.unsized + ' pipeline deals above 50% are not sized yet and add $0</div></article>';
+    drawTargets(rows);
+    jfm.querySelectorAll('[data-pick]').forEach((el) => { const [m, c, pod] = el.dataset.pick.split(':');
+      const p = { m: m === '' ? null : Number(m), comp: c || null, pod: pod || null };
+      el.classList.toggle('on', !!pick && pick.m === p.m && pick.comp === p.comp && pick.pod === p.pod);
+      el.onclick = (e) => { e.stopPropagation(); setPick(p); }; });
+    const chips = document.getElementById('jfm-chips');
+    if (!chips.childElementCount) [['all', 'All'], ['Existing', 'Existing partners'], ['New OB', 'New OB'], ['Pipeline', 'Pipeline >50%'], ['down', 'Shrinking']].forEach(([v, l]) => {
+      const b = document.createElement('button'); b.type = 'button'; b.dataset.v = v; b.textContent = l; b.addEventListener('click', () => { filt = v; draw(); }); chips.append(b); });
+    chips.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === filt)));
+    const lbl = !pick ? 'All partners' : [pick.m != null ? MN[pick.m] : 'Jan–Mar', pick.comp ? COMP[pick.comp] : pick.pod ? pick.pod + ' pod expansion' : 'all movement'].join(' · ');
+    document.getElementById('jfm-picklabel').textContent = lbl; document.getElementById('jfm-clear').hidden = !pick;
+    document.getElementById('jfm-addh').textContent = pick ? lbl.replace(/^Jan–Mar · all movement$/, 'Added Dec → Mar') : 'Added Dec → Mar';
+    const keep = (r) => (filt === 'all' || (filt === 'down' ? r.add <= -6 : r.kind === filt)) && (!q || (r.partner + ' ' + r.signal + ' ' + r.basis).toLowerCase().includes(q))
+      && (!pick || ((!pick.pod || (r.kind === 'Existing' && new RegExp(pick.pod, 'i').test(r.kam))) && (!(pick.comp || pick.m != null) || Math.abs(val(r)) >= 6)));
+    const list = rows.filter(keep).sort((a, b) => (Number(Math.abs(val(b)) >= 6) - Number(Math.abs(val(a)) >= 6)) || Math.abs(val(b)) - Math.abs(val(a)) || b.mar - a.mar);
+    tb.replaceChildren();
+    list.forEach((r, i) => {
+      const tr = tb.insertRow(); const c = (t, cls) => { const td = tr.insertCell(); if (cls) td.className = cls; if (t != null) td.textContent = t; return td; };
+      c(i + 1, 'mrr-sn'); const n = c(r.partner, 'name'); if (r.product && typeof prodLabel === 'function' && prodLabel(r.product)) { n.append(' '); prodPill(n, prodLabel(r.product)); }
+      const k = c(null); const sp = document.createElement('span'); sp.className = 'jfm-kind'; sp.textContent = r.kind; k.append(sp);
+      ['dec', 'jan', 'feb', 'mar'].forEach((m) => { const td = c(usd(r[m] * 12), 'num'); if (m === 'mar') td.style.fontWeight = '600'; });
+      const v = val(r); const a = c(signedUsd(v), 'num'); if (Math.abs(v) >= 6) a.classList.add(v > 0 ? 'mrr-up' : 'mrr-down');
+      c(r.basis, 'txt2'); c(r.confidence || '—'); const s = c(r.signal || '—', 'txt2'); if (r.stale) { s.classList.add('jfm-stale'); s.title = 'No HubSpot activity in 30+ days'; }
+    });
+    const tot = (k) => list.reduce((t, r) => t + r[k] * 12, 0);
+    tf.innerHTML = '<tr><td></td><td>Total (' + list.length + ')</td><td></td>' + ['dec', 'jan', 'feb', 'mar'].map((m) => '<td class="num">' + usd(tot(m)) + '</td>').join('') + '<td class="num">' + signedUsd(list.reduce((t, r) => t + val(r), 0)) + '</td><td></td><td></td><td></td></tr>';
+  }
+  document.getElementById('jfm-clear').addEventListener('click', () => { pick = null; draw(); });
   document.getElementById('jfm-search').addEventListener('input', (e) => { q = e.target.value.trim().toLowerCase(); draw(); });
   dash.onData(() => draw());
   setView();
