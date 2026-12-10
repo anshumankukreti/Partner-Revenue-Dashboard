@@ -194,7 +194,7 @@
   <header class="mrr-head" id="summary">
     <h1>Partner Revenue OND</h1>
     <p>December is projected at <b class="dash-skeleton" data-source="mrr_summary" data-field="oct_run_rate_arr" data-row="0">—</b> ARR (<b class="dash-skeleton" data-source="mrr_summary" data-field="oct_predicted" data-row="0">—</b> MRR), <b class="dash-skeleton" data-source="mrr_summary" data-field="arr_impact" data-row="0">—</b> ARR on November: <b class="dash-skeleton" data-source="mrr_summary" data-field="exp_arr" data-row="0">—</b> from expansion, <b class="dash-skeleton" data-source="mrr_summary" data-field="newob_arr" data-row="0">—</b> from new onboardings, <b class="dash-skeleton" data-source="mrr_summary" data-field="neg_arr" data-row="0">—</b> from churn and contraction.</p>
-    <p class="mrr-note">Sources: Finance Master Sheet (Sep–Oct) · Partner Repository (Nov closed, Dec plan, New OB) · Build Dec 8, 2026 (v18)</p>
+    <p class="mrr-note">Sources: Finance Master Sheet (Sep–Oct) · Partner Repository (Nov closed, Dec plan, New OB) · Build Dec 8, 2026 (v19)</p>
   </header>
 
   <section class="mrr-grid5" id="kpis">
@@ -269,28 +269,28 @@
 
   <h2 class="mrr-subhead">December vs November: ARR movement (ARR = MRR × 12)</h2>
   <section class="mrr-grid5" id="movement">
-    <article class="mrr-card mrr-pos" id="exparr">
+    <article class="mrr-card mrr-pos" id="exparr" data-drill="exparr" data-panel="drill-movement">
       <h2>Expansion ARR</h2>
       <span class="mrr-win">Existing partners growing in December</span>
       <div class="mrr-val dash-skeleton" data-source="mrr_summary" data-field="exp_arr" data-row="0">—</div>
       <div class="mrr-mrr">MRR <span data-source="mrr_summary" data-field="exp_mrr" data-row="0">—</span></div>
       <div class="mrr-sub"><span data-source="mrr_summary" data-field="n_exp" data-row="0">—</span> partners</div>
     </article>
-    <article class="mrr-card mrr-pos" id="newobarr">
+    <article class="mrr-card mrr-pos" id="newobarr" data-drill="newobarr" data-panel="drill-movement">
       <h2>New onboarding ARR</h2>
       <span class="mrr-win">New partners live in December</span>
       <div class="mrr-val dash-skeleton" data-source="mrr_summary" data-field="newob_arr" data-row="0">—</div>
       <div class="mrr-mrr">MRR <span data-source="mrr_summary" data-field="newob_mrr" data-row="0">—</span></div>
       <div class="mrr-sub"><span data-source="mrr_summary" data-field="n_newob" data-row="0">—</span> partners</div>
     </article>
-    <article class="mrr-card mrr-neg" id="negarr">
+    <article class="mrr-card mrr-neg" id="negarr" data-drill="negarr" data-panel="drill-movement">
       <h2>Churn and contraction ARR</h2>
       <span class="mrr-win">Partners shrinking or at $0 in December</span>
       <div class="mrr-val dash-skeleton" data-source="mrr_summary" data-field="neg_arr" data-row="0">—</div>
       <div class="mrr-mrr">MRR <span data-source="mrr_summary" data-field="neg_mrr" data-row="0">—</span></div>
       <div class="mrr-sub">Churn <span data-source="mrr_summary" data-field="churn_arr" data-row="0">—</span> ARR / <span data-source="mrr_summary" data-field="churn_mrr" data-row="0">—</span> MRR (<span data-source="mrr_summary" data-field="n_churn" data-row="0">—</span>)<br>Contraction <span data-source="mrr_summary" data-field="contraction_arr" data-row="0">—</span> ARR / <span data-source="mrr_summary" data-field="contraction_mrr" data-row="0">—</span> MRR (<span data-source="mrr_summary" data-field="n_contraction" data-row="0">—</span>)</div>
     </article>
-    <article class="mrr-card mrr-accent" id="arrimpact">
+    <article class="mrr-card mrr-accent" id="arrimpact" data-drill="arrimpact" data-panel="drill-movement">
       <h2>Net ARR change, December vs November</h2>
       <span class="mrr-win">Expansion + new onboardings − churn and contraction</span>
       <div class="mrr-val dash-skeleton" data-source="mrr_summary" data-field="arr_impact" data-row="0">—</div>
@@ -298,6 +298,7 @@
       <div class="mrr-sub">December run-rate ARR <span data-source="mrr_summary" data-field="oct_run_rate_arr" data-row="0">—</span> · MRR <span data-source="mrr_summary" data-field="oct_predicted" data-row="0">—</span></div>
     </article>
   </section>
+  <div class="mrr-drill" id="drill-movement" hidden></div>
 
   <section class="mrr-sec" id="actions">
     <h2 class="mrr-sech">December plans: blockers, levers and cross-sell</h2>
@@ -2424,6 +2425,8 @@
   .mrr-clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; white-space: normal !important; }
   .mrr-clamp.open { -webkit-line-clamp: unset; display: block; }
   .mrr-clamp:not(.open):hover { color: var(--color-fg, #222); }
+  /* Partner description under the name: one short line, full text on hover */
+  #partners-table td.name .mrr-sub2 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 16rem; font-size: .9em; }
 </style>
 <script>
 (() => {
@@ -2440,7 +2443,15 @@
     b.addEventListener('click', (e) => { e.stopPropagation(); const open = p.classList.toggle('mrr-info-hidden') === false; b.setAttribute('aria-expanded', String(open)); });
     h.append(b);
   });
-  const clampCells = () => document.querySelectorAll('.mrr-tbl td.txt, .mrr-tbl td.txt2, .mrr-tbl td.wrap').forEach((td) => {
+  const shortDesc = () => document.querySelectorAll('#partners-table td.name .mrr-sub2:not([title])').forEach((s) => {
+    const full = s.textContent; s.title = full;
+    const parts = full.split(' — '); const first = (parts[0] || '').trim();
+    const isSite = /^(https?:\/\/)?[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(first);
+    const site = isSite ? first.replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/.*$/, '') : '';
+    const what = (isSite ? parts.slice(1).join(' — ') : full).split(/[.;,(:]/)[0].trim().replace(/^(.{0,40})\s.*$/s, (m, a) => (m.length > 44 ? a + '…' : m));
+    s.textContent = [site, what].filter(Boolean).join(' · ');
+  });
+  const clampCells = () => shortDesc() || document.querySelectorAll('.mrr-tbl td.txt, .mrr-tbl td.txt2, .mrr-tbl td.wrap').forEach((td) => {
     if (td.querySelector(':scope > .mrr-clamp') || !td.textContent || td.textContent.length < 90) return;
     if (td.querySelector('textarea, select, input')) return;
     const d = document.createElement('div'); d.className = 'mrr-clamp'; d.title = 'Click to expand';
