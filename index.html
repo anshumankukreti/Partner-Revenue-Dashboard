@@ -10,7 +10,7 @@
 <style>
   :root {
     color-scheme: light;
-    --bg: #faf9f5; --color-bg: #f3f1ea; --color-panel: #ffffff; --color-fg: #1f1e1b; --color-fg-muted: #6b6a64;
+    --bg: #faf9f5; --color-bg: #f3f1ea; --color-panel: #ffffff; --mrr-c1: #3b6fd8; --mrr-c1b: #9dbcf2; --mrr-gray: #b9b7ae; --color-fg: #1f1e1b; --color-fg-muted: #6b6a64;
     --color-border-line: #e3e0d6; --color-ok: #2f7d4f; --color-bad: #b4442f; --color-warn: #a46a12;
     --font-anthropic-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     --font-anthropic-serif: Georgia, "Times New Roman", serif;
@@ -20,7 +20,7 @@
     --cds-font-weight-medium: 600; --cds-dur-slow: .4s; --cds-dur-fast: .15s;
   }
   @media (prefers-color-scheme: dark) {
-    :root { color-scheme: dark; --bg: #1b1a18; --color-bg: #24231f; --color-panel: #262522; --color-fg: #ecebe6; --color-fg-muted: #a3a19a;
+    :root { color-scheme: dark; --bg: #1b1a18; --color-bg: #24231f; --color-panel: #262522; --mrr-c1: #5b8cef; --mrr-c1b: #2f4f8f; --mrr-gray: #5d5b55; --color-fg: #ecebe6; --color-fg-muted: #a3a19a;
       --color-border-line: #3a3833; --color-ok: #6cc08c; --color-bad: #ef8a74; --color-warn: #e0ad5a; }
   }
   * { box-sizing: border-box; }
@@ -96,6 +96,15 @@
   .mrr-tbl td.mid { min-width: 9rem; }
   .mrr-bar { display: block; height: 4px; border-radius: 2px; background: var(--color-border-line); margin-top: 4px; min-width: 6rem; }
   .mrr-bar > i { display: block; height: 100%; border-radius: 2px; background: var(--color-ok); }
+  .mrr-bar.neg { margin-left: auto; } .mrr-bar.neg > i { background: var(--color-bad); margin-left: auto; }
+  .mrr-bar.arr > i { background: var(--mrr-c1); }
+  .mrr-charts.mt { margin: var(--cds-gap-md) 0; }
+  .mrr-head2 { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 2px 0 var(--cds-gap-sm); }
+  .mrr-head2 b { color: var(--color-fg); font-size: 1.15em; }
+  .mrr-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0 0 6px; }
+  .mrr-legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .mrr-legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+  .mrr-chart.sm { min-height: 120px; }
   .mrr-card[data-drill] { cursor: pointer; transition: border-color var(--cds-dur-fast, .15s), box-shadow var(--cds-dur-fast, .15s); position: relative; }
   .mrr-card[data-drill]:hover { border-color: var(--color-fg-muted); }
   .mrr-card[data-drill]:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
@@ -353,6 +362,10 @@
       <div data-drill="fastmoving" data-panel="drill-partners" class="mrr-card mrr-pos"><span class="mrr-win">Revenue on fast-moving accounts</span><div class="mrr-val dash-skeleton" data-source="fast_counts" data-field="nov_arr" data-row="0">—</div><span class="mrr-win">Dec ARR · <span data-source="fast_counts" data-field="n" data-row="0">—</span> accounts, 10%+ uptake in 6 mo</span></div>
     </div>
     <div class="mrr-drill" id="drill-partners" hidden></div>
+    <div class="mrr-charts mt">
+      <article class="mrr-chart-card"><h3>Top 10 partners by Dec ARR</h3><p class="mrr-head2" id="conc-head"></p><div class="mrr-chart dash-skeleton" id="chart-conc"></div></article>
+      <article class="mrr-chart-card"><h3>Dec ARR by zone and business model</h3><p class="mrr-head2" id="mix-head"></p><div class="mrr-chart sm dash-skeleton" id="chart-mix"></div></article>
+    </div>
     <div class="mrr-mini" id="rooftop-kpis">
       <div data-drill="rtpen" data-panel="drill-rooftops" class="mrr-card"><span class="mrr-win">Rooftop penetration</span><div class="mrr-val dash-skeleton" data-source="partner_counts" data-field="rooftop_penetration" data-row="0">—</div><span class="mrr-win">Onboarded ÷ total · <span data-source="partner_counts" data-field="rooftop_partners" data-row="0">—</span> partners with rooftop numbers</span></div>
       <div data-drill="rton" data-panel="drill-rooftops" class="mrr-card"><span class="mrr-win">Rooftops onboarded</span><div class="mrr-val dash-skeleton" data-source="partner_counts" data-field="rooftops_onboarded" data-row="0">—</div><span class="mrr-win">of <span data-source="partner_counts" data-field="rooftops_total" data-row="0">—</span> total (approximate)</span></div>
@@ -408,6 +421,9 @@
       <div data-rag="Green" class="mrr-card mrr-ragcard rc-green" role="button" tabindex="0"><span class="mrr-win">Green</span><div class="mrr-val dash-skeleton" data-source="connect_counts" data-field="green" data-row="0">—</div><span class="mrr-win">Healthy or expanding</span><span class="mrr-more">Show list ›</span></div>
       <div data-rag="none" class="mrr-card mrr-ragcard" role="button" tabindex="0"><span class="mrr-win">No recent call</span><div class="mrr-val dash-skeleton" data-source="connect_counts" data-field="no_update" data-row="0">—</div><span class="mrr-win">No call since mid-October</span><span class="mrr-more">Show list ›</span></div>
     </div>
+    <div class="mrr-charts mt">
+      <article class="mrr-chart-card mrr-wide"><h3>Connect health: partners and Dec ARR by RAG</h3><p class="mrr-head2" id="rag-head"></p><div class="mrr-chart sm dash-skeleton" id="chart-rag"></div></article>
+    </div>
     <div id="connect-panel" hidden>
       <div class="mrr-drill-head"><h3 id="connect-title">Partners</h3><span id="connect-count"></span><button type="button" id="connect-close">Close</button></div>
       <div class="mrr-tools">
@@ -442,6 +458,9 @@
       <div class="mrr-card" data-pstage="high" role="button" tabindex="0"><span class="mrr-win">Closure &gt;80% (active)</span><div class="mrr-val dash-skeleton" data-source="pipeline_counts" data-field="high_arr" data-row="0">—</div><span class="mrr-win"><span data-source="pipeline_counts" data-field="high_n" data-row="0">—</span> prospects</span></div>
       <div class="mrr-card mrr-neg" data-pstage="stalled" role="button" tabindex="0"><span class="mrr-win">Dormant or dropped / hold</span><div class="mrr-val dash-skeleton" data-source="pipeline_counts" data-field="stalled_n" data-row="0">—</div><span class="mrr-win">prospects · <span data-source="pipeline_counts" data-field="stalled_arr" data-row="0">—</span> potential ARR</span></div>
       <div class="mrr-card"><span class="mrr-win">Signed / onboarded (in New OB)</span><div class="mrr-val dash-skeleton" data-source="pipeline_counts" data-field="newob_n" data-row="0">—</div><span class="mrr-win">partners · <span data-source="pipeline_counts" data-field="signed_pending_n" data-row="0">—</span> signed but not on the New OB tab yet</span></div>
+    </div>
+    <div class="mrr-charts mt">
+      <article class="mrr-chart-card mrr-wide"><h3>Pipeline potential ARR by stage</h3><p class="mrr-head2" id="pipe-head"></p><div class="mrr-chart sm dash-skeleton" id="chart-pipe"></div></article>
     </div>
     <div class="mrr-tools">
       <div class="mrr-chips" id="pipe-chips" role="group" aria-label="Pipeline stage"></div>
@@ -1568,6 +1587,7 @@
     const rows = [...t.data].sort(pfilt.sort === 'pending' ? (a, b) => pend(b) - pend(a)
       : pfilt.sort === 'pen' ? (a, b) => pen(a) - pen(b) || pend(b) - pend(a)
       : (a, b) => (b.nov_arr || 0) - (a.nov_arr || 0));
+    const maxArr = d3.max(rows, (r) => r.nov_arr || 0) || 1;
     rows.forEach((r) => {
       const tr = ptbody.insertRow(); tr.__row = r; tr.dataset.key = r.partner;
       const c = () => tr.insertCell();
@@ -1583,6 +1603,7 @@
       const m = c(); m.textContent = r.business_model; if (r.billing_type && r.billing_type !== r.business_model) { const s2 = document.createElement('span'); s2.className = 'mrr-sub2'; s2.textContent = r.billing_type; m.append(s2); }
       const l = c(); l.className = 'mid'; l.textContent = r.live_products || '—'; if (!r.live_products) l.classList.add('mrr-muted');
       const ar = c(); ar.className = 'num'; ar.style.fontWeight = '600'; ar.textContent = r.nov_arr == null ? '—' : usd(r.nov_arr);
+      if (r.nov_arr > 0) { const bar = document.createElement('span'); bar.className = 'mrr-bar arr'; const f = document.createElement('i'); f.style.width = Math.max(2, r.nov_arr / maxArr * 100) + '%'; bar.append(f); ar.append(bar); }
       const o = c(); o.className = 'num'; o.textContent = r.oct_predicted == null ? '—' : usd(r.oct_predicted);
       if (r.oct_predicted == null) { o.textContent = '—'; }
       else if (r.revenue_source !== 'Finance') { const s9 = document.createElement('span'); s9.className = 'mrr-sub2'; s9.textContent = 'From OND draft (no finance match)'; o.append(s9); }
@@ -2138,6 +2159,7 @@
       const b = c(); b.className = 'num'; b.textContent = usd(r.nov_arr);
       const d = c(); d.className = 'num mrr-down'; d.style.fontWeight = '600'; d.textContent = signedUsd(r.arr_change);
       const p = c(); p.className = 'num mrr-down'; p.textContent = r.pct_change == null ? '—' : pct(r.pct_change);
+      if (r.pct_change != null) { const bar = document.createElement('span'); bar.className = 'mrr-bar neg'; const f = document.createElement('i'); f.style.width = Math.min(100, Math.abs(r.pct_change) * 100) + '%'; bar.append(f); p.append(bar); }
     });
   }
   function drawArrChart() {
@@ -2202,6 +2224,102 @@
       .text((r) => signedCompact(r.arr_impact));
   }
 
+  // ---- added visuals ----
+  const shareFmt = d3.format('.0%');
+  function stack100(box, rows, fmtRow) {
+    // rows: [{ label, segs: [{ k, v, fill }] }]
+    const W = Math.max(280, box.clientWidth), lw = 74, barH = 22, rowH = 50, H = rows.length * rowH;
+    const svg = d3.select(box).append('svg').attr('width', W).attr('height', H).attr('role', 'img');
+    const tip = tipFor(box);
+    rows.forEach((row, ri) => {
+      const tot = d3.sum(row.segs, (d) => d.v) || 1;
+      const x = d3.scaleLinear([0, tot], [lw, W - 4]);
+      const y0 = ri * rowH + 4;
+      svg.append('text').attr('x', 0).attr('y', y0 + barH / 2).attr('dy', '0.35em').text(row.label);
+      let acc = 0;
+      row.segs.forEach((d) => {
+        if (!(d.v > 0)) return;
+        const x0 = x(acc), w = Math.max(1, x(acc + d.v) - x0 - 2); acc += d.v;
+        svg.append('rect').attr('x', x0).attr('y', y0).attr('width', w).attr('height', barH).attr('rx', 4).style('fill', d.fill)
+          .on('mousemove', (ev) => tip.show(ev, row.label + ' · ' + d.k, [fmtRow(row, d.v) + ' (' + shareFmt(d.v / tot) + ')']))
+          .on('mouseleave', () => tip.hide());
+        if (w > 58) svg.append('text').attr('x', x0 + 2).attr('y', y0 + barH + 13).text(d.k + ' ' + shareFmt(d.v / tot));
+        else if (w > 26) svg.append('text').attr('x', x0 + 2).attr('y', y0 + barH + 13).text(shareFmt(d.v / tot));
+      });
+    });
+  }
+  function legend(box, items) {
+    const lg = document.createElement('div'); lg.className = 'mrr-legend';
+    items.forEach(([k, c]) => { const s = document.createElement('span'); const i = document.createElement('i'); i.style.background = c; s.append(i, document.createTextNode(k)); lg.append(s); });
+    box.append(lg);
+  }
+  function hbars(box, rows, o) {
+    // rows: [{ k, v, fill, text, tip: [lines] }]
+    const W = Math.max(280, box.clientWidth), rowH = o.rowH || 24, mg = { t: 2, r: o.r || 110, b: 2, l: Math.min(o.l || 150, W * 0.38) };
+    const H = mg.t + mg.b + rows.length * rowH;
+    const x = d3.scaleLinear([0, d3.max(rows, (r) => r.v) || 1], [mg.l, W - mg.r]);
+    const y = d3.scaleBand(rows.map((r) => r.k), [mg.t, H - mg.b]).padding(0.24);
+    const svg = d3.select(box).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', o.label);
+    const tip = tipFor(box);
+    svg.append('line').attr('x1', x(0)).attr('x2', x(0)).attr('y1', mg.t).attr('y2', H - mg.b).style('stroke', 'var(--cds-chart-axis, var(--color-border-line))');
+    const g = svg.selectAll('g.hb').data(rows).join('g');
+    g.append('rect').attr('x', x(0)).attr('y', (r) => y(r.k)).attr('width', (r) => Math.max(2, x(r.v) - x(0))).attr('height', y.bandwidth()).attr('rx', 4).style('fill', (r) => r.fill)
+      .on('mousemove', (ev, r) => tip.show(ev, r.k, r.tip)).on('mouseleave', () => tip.hide());
+    g.append('text').attr('x', mg.l - 6).attr('y', (r) => y(r.k) + y.bandwidth() / 2).attr('dy', '0.35em').attr('text-anchor', 'end').text((r) => (r.k.length > 22 ? r.k.slice(0, 21) + '…' : r.k));
+    g.append('text').attr('class', 'val').attr('x', (r) => x(r.v) + 5).attr('y', (r) => y(r.k) + y.bandwidth() / 2).attr('dy', '0.35em').text((r) => r.text);
+  }
+  const setHead = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
+  const esc = (t) => String(t).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+  function drawRagChart() {
+    const st = dash.data('partner_master'); const box = chartBox('chart-rag', st); if (!box) return;
+    const norm = (v) => (v === 'Red' || v === 'Amber' || v === 'Green' ? v : 'No recent call');
+    const KEYS = [['Red', 'var(--color-bad)'], ['Amber', 'var(--color-warn)'], ['Green', 'var(--color-ok)'], ['No recent call', 'var(--mrr-gray)']];
+    const cnt = {}, arr = {}; KEYS.forEach(([k]) => { cnt[k] = new Set(); arr[k] = 0; });
+    st.data.forEach((r) => { const k = norm(r.connect_rag); cnt[k].add(r.client || r.partner); arr[k] += r.nov_arr || 0; });
+    const tot = d3.sum(KEYS, ([k]) => arr[k]) || 1;
+    setHead('rag-head', '<b>' + esc(compact(arr.Red)) + '</b> Dec ARR (' + shareFmt(arr.Red / tot) + ') sits with Red partners · <b>' + esc(compact(arr.Red + arr.Amber)) + '</b> (' + shareFmt((arr.Red + arr.Amber) / tot) + ') with Red or Amber');
+    legend(box, KEYS);
+    stack100(box, [
+      { label: 'Partners', segs: KEYS.map(([k, c]) => ({ k, v: cnt[k].size, fill: c })) },
+      { label: 'Dec ARR', segs: KEYS.map(([k, c]) => ({ k, v: arr[k], fill: c })) },
+    ], (row, v) => (row.label === 'Partners' ? d3.format(',')(v) + ' partners' : usd(v) + ' ARR'));
+  }
+  function drawConcChart() {
+    const st = dash.data('partner_master'); const box = chartBox('chart-conc', st); if (!box) return;
+    const all = st.data.filter((r) => r.nov_arr > 0).sort((a, b) => b.nov_arr - a.nov_arr);
+    const tot = d3.sum(all, (r) => r.nov_arr) || 1;
+    const top = all.slice(0, 10);
+    const t5 = d3.sum(all.slice(0, 5), (r) => r.nov_arr), t10 = d3.sum(top, (r) => r.nov_arr);
+    setHead('conc-head', 'Top 5 = <b>' + shareFmt(t5 / tot) + '</b> of Dec ARR · top 10 = <b>' + shareFmt(t10 / tot) + '</b> · ' + all.length + ' partners billing');
+    hbars(box, top.map((r) => ({ k: r.partner, v: r.nov_arr, fill: 'var(--mrr-c1)', text: compact(r.nov_arr) + ' · ' + shareFmt(r.nov_arr / tot),
+      tip: [usd(r.nov_arr) + ' Dec ARR (' + shareFmt(r.nov_arr / tot) + ' of total)', 'vs Nov ' + signedUsd(r.mrr_delta) + ' MRR', r.zone + ' · ' + r.business_model] })), { label: 'Top 10 partners by December ARR', r: 96 });
+  }
+  function drawMixChart() {
+    const st = dash.data('partner_master'); const box = chartBox('chart-mix', st); if (!box) return;
+    const by = (f) => d3.rollups(st.data, (v) => d3.sum(v, (r) => r.nov_arr || 0), (r) => r[f] || 'Not set').sort((a, b) => b[1] - a[1]);
+    const shades = ['var(--mrr-c1)', 'var(--mrr-c1b)', 'var(--mrr-gray)'];
+    const z = by('zone'), m = by('business_model');
+    const tot = d3.sum(z, (d) => d[1]) || 1;
+    setHead('mix-head', z.map(([k, v]) => esc(k) + ' <b>' + esc(compact(v)) + '</b>').join(' · ') + ' &nbsp;|&nbsp; ' + m.map(([k, v]) => esc(k) + ' <b>' + shareFmt(v / tot) + '</b>').join(' · '));
+    stack100(box, [
+      { label: 'Zone', segs: z.map(([k, v], i) => ({ k, v, fill: shades[Math.min(i, 2)] })) },
+      { label: 'Model', segs: m.map(([k, v], i) => ({ k, v, fill: shades[Math.min(i, 2)] })) },
+    ], (row, v) => usd(v) + ' ARR');
+  }
+  function drawPipeChart() {
+    const st = dash.data('pipeline'); const box = chartBox('chart-pipe', st); if (!box) return;
+    const ORDER = ['Agreement', 'Testing', 'Intro call', 'Signed', 'Not set', 'Dormant', 'Dropped / hold'];
+    const g = d3.groups(st.data, (r) => r.status_group);
+    const rows = ORDER.map((k) => { const rs = (g.find((x) => x[0] === k) || [k, []])[1]; return { k, rs }; }).filter((d) => d.rs.length)
+      .map(({ k, rs }) => { const v = d3.sum(rs, (r) => r.potential_arr || 0), un = rs.filter((r) => !r.potential_arr).length;
+        return { k, v, fill: ['Agreement', 'Testing', 'Intro call', 'Signed'].includes(k) ? 'var(--mrr-c1)' : 'var(--mrr-gray)',
+          text: (v ? compact(v) : '$0') + ' · ' + rs.length + ' prospect' + (rs.length === 1 ? '' : 's') + (un ? ' (' + un + ' unsized)' : ''),
+          tip: [usd(v) + ' potential ARR', rs.length + ' prospects, ' + un + ' not sized', 'Largest: ' + rs.filter((r) => r.potential_arr).sort((a, b) => b.potential_arr - a.potential_arr).slice(0, 3).map((r) => r.company).join(', ')] }; });
+    const act = rows.filter((r) => r.fill === 'var(--mrr-c1)'); const actV = d3.sum(act, (r) => r.v), allV = d3.sum(rows, (r) => r.v) || 1;
+    setHead('pipe-head', 'Active stages hold <b>' + esc(compact(actV)) + '</b> potential ARR (' + shareFmt(actV / allV) + ' of the pipeline) · grey = not active');
+    hbars(box, rows, { label: 'Pipeline potential ARR by stage', l: 110, r: 190 });
+  }
+
   dash.onData(() => {
     const k = dash.data('action_counts');
     const kr = k.status === 'ok' && k.data && k.data[0];
@@ -2224,6 +2342,7 @@
     drawPipeline();
     fillMarks(pipeMarks, 'pipeline_counts', (el, v, f) => { el.textContent = v == null ? '—' : /_arr$/.test(f) ? usd(v) : d3.format(',')(v); });
     drawMrrChart(); drawMomChart(); drawArrChart(); drawMoversChart(); drawDecline();
+    [drawRagChart, drawConcChart, drawMixChart, drawPipeChart].forEach((f) => { try { f(); } catch (e) { console.error(f.name, e); } });
     fillMarks(fmarks, 'fast_counts', (el, v, f) => { el.textContent = f === 'n' ? d3.format(',')(v) : usd(v); });
     drawDrill();
     fillMarks(ccmarks, 'connect_counts', (el, v) => { el.textContent = v == null ? '—' : d3.format(',')(v); });
@@ -2272,6 +2391,7 @@
     STATE[ds] = { status: 'ok', data: readTeam(key) };
     Object.keys(REG.calc).forEach((k) => delete STATE[k]); runCalcs(); notify();
   };
+  let rsT; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(() => { try { drawMrrChart(); drawMomChart(); drawArrChart(); drawMoversChart(); drawRagChart(); drawConcChart(); drawMixChart(); drawPipeChart(); } catch (e) { console.error(e); } }, 200); });
   const load = async (name) => {
     try {
       const url = CONFIG[name === 'finance_larr' ? 'finance' : name === 'finance_payments' ? 'payments' : name];
