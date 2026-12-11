@@ -194,7 +194,7 @@
   <header class="mrr-head" id="summary">
     <h1>Partnership Revenue Dashboard</h1>
     <p>December is projected at <b class="dash-skeleton" data-source="mrr_summary" data-field="oct_run_rate_arr" data-row="0">—</b> ARR (<b class="dash-skeleton" data-source="mrr_summary" data-field="oct_predicted" data-row="0">—</b> MRR), <b class="dash-skeleton" data-source="mrr_summary" data-field="arr_impact" data-row="0">—</b> ARR on November: <b class="dash-skeleton" data-source="mrr_summary" data-field="exp_arr" data-row="0">—</b> from expansion, <b class="dash-skeleton" data-source="mrr_summary" data-field="newob_arr" data-row="0">—</b> from new onboardings, <b class="dash-skeleton" data-source="mrr_summary" data-field="neg_arr" data-row="0">—</b> from churn and contraction.</p>
-    <p class="mrr-note">Sources: Finance Master Sheet (Sep–Oct) · Partner Repository (Nov closed, Dec plan, New OB) · Build Dec 8, 2026 (v28)</p>
+    <p class="mrr-note">Sources: Finance Master Sheet (Sep–Oct) · Partner Repository (Nov closed, Dec plan, New OB) · Build Dec 8, 2026 (v29)</p>
   </header>
 
   <section class="mrr-grid5" id="kpis">
@@ -571,7 +571,7 @@
   dash.calc('fin_rev', {
     inputs: ['finance_larr', 'ond_all'],
     title: 'Partner revenue (finance, OND as fallback)',
-    description: 'MRR per partner: Sep and Oct from the Finance Master Sheet (OND tab where the partner has no finance match), Nov (closed) from the Spyne Partner Repository OND Partner - Expansion tab, and December = the KAM’s planned December figure on the OND Partner - Expansion tab (finance November held flat where the tab has nothing planned). New onboardings come from the Partner New OB (Dec onwards) tab. Name pairs agreed with the team: Rawian Oy → Autokuva, Numero Cinco Fotos → Carlens 360 (Flexi Car accounts are separate), Think Direct → Think C, Auto Export → Aecsolutions, Adloid → Metadome, GETCAR → Frontline, Ekspero → 35 inch, Dealercue/Vincue Vini → Benjamin and Studio → Merchandising; one billing ID covering several partners is split by their OND share.',
+    description: 'MRR per partner: Sep, Oct and Nov from the Finance Master Sheet LARR tab (OND tab only where the partner has no finance match), and December = the KAM’s planned December figure on the OND Partner - Expansion tab (finance November held flat where the tab has nothing planned). New onboardings come from the Partner New OB (Dec onwards) tab. Name pairs agreed with the team: Rawian Oy → Autokuva, Numero Cinco Fotos → Carlens 360 (Flexi Car accounts are separate), Think Direct → Think C, Auto Export → Aecsolutions, Adloid → Metadome, GETCAR → Frontline, Ekspero → 35 inch, Dealercue/Vincue Vini → Benjamin and Studio → Merchandising; one billing ID covering several partners is split by their OND share.',
     fn: (finance_larr, ond_sheet) => {
       const norm = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9]/g, '');
       const explicit = { rawianoy: 'Autokuva', numerocincofotossl: 'Carlens 360', thinkdirectconsultingllc: 'Think C',
@@ -629,7 +629,7 @@
         const hasPlan = r.oct_predicted != null && (Math.abs(r.oct_predicted || 0) >= 0.5 || Math.abs(r.sep_mrr || 0) >= 0.5);
         const decPlan = (finNov) => (hasPlan ? Math.max(0, r.oct_predicted || 0) : finNov);
         const base = { partner: r.partner, region: r.region, product: r.product || '', new_ob: !!r.new_ob, plan_step: ondStep, exp_opp_mrr: r.exp_opp_mrr || 0, closure: r.closure || 'No call', dec_closure: r.dec_closure || 'No call' };
-        if (f) return { ...base, base6_mrr: f.base6_mrr, base6_label: (f.base6_label || '').replace(/'\d\d$/, ''), jul_mrr: f.jul_mrr, aug_mrr: f.aug_mrr, sep_mrr: r.sep_mrr || 0, oct_predicted: Math.max(0, r.oct_predicted || 0), dec_basis: 'KAM plan', finance_nov_mrr: f.sep_mrr, ond_nov_mrr: r.sep_mrr || 0, nov_mismatch: Math.abs((f.sep_mrr || 0) - (r.sep_mrr || 0)) >= 1, revenue_source: 'Finance', finance_customer: f.names.join(', '), shared: f.shared, finance_status: f.finance_status || '', finance_remark: f.finance_remark || '', dec_forecast: null };
+        if (f) return { ...base, base6_mrr: f.base6_mrr, base6_label: (f.base6_label || '').replace(/'\d\d$/, ''), jul_mrr: f.jul_mrr, aug_mrr: f.aug_mrr, sep_mrr: f.sep_mrr || 0, oct_predicted: Math.max(0, r.oct_predicted || 0), dec_basis: 'KAM plan', finance_nov_mrr: f.sep_mrr, ond_nov_mrr: r.sep_mrr || 0, nov_mismatch: false, revenue_source: 'Finance', finance_customer: f.names.join(', '), shared: f.shared, finance_status: f.finance_status || '', finance_remark: f.finance_remark || '', dec_forecast: null };
         return { ...base, base6_mrr: r.jul_raw != null ? r.jul_raw : (r.jul_mrr || 0), base6_label: r.jul_raw != null ? 'Jul' : 'Sep', jul_mrr: r.jul_mrr || 0, aug_mrr: r.aug_mrr || 0, sep_mrr: r.sep_mrr || 0, oct_predicted: r.oct_predicted || 0, revenue_source: 'OND draft', finance_customer: '', shared: false, finance_status: '', finance_remark: '', dec_forecast: null };
       }).map(phaseChurn);
     },
