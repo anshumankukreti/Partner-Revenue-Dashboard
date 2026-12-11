@@ -194,7 +194,7 @@
   <header class="mrr-head" id="summary">
     <h1>Partnership Revenue Dashboard</h1>
     <p>December is projected at <b class="dash-skeleton" data-source="mrr_summary" data-field="oct_run_rate_arr" data-row="0">—</b> ARR (<b class="dash-skeleton" data-source="mrr_summary" data-field="oct_predicted" data-row="0">—</b> MRR), <b class="dash-skeleton" data-source="mrr_summary" data-field="arr_impact" data-row="0">—</b> ARR on November: <b class="dash-skeleton" data-source="mrr_summary" data-field="exp_arr" data-row="0">—</b> from expansion, <b class="dash-skeleton" data-source="mrr_summary" data-field="newob_arr" data-row="0">—</b> from new onboardings, <b class="dash-skeleton" data-source="mrr_summary" data-field="neg_arr" data-row="0">—</b> from churn and contraction.</p>
-    <p class="mrr-note">Sources: Finance Master Sheet (Sep–Oct) · Partner Repository (Nov closed, Dec plan, New OB) · Build Dec 8, 2026 (v31)</p>
+    <p class="mrr-note">Sources: Finance Master Sheet (Sep–Oct) · Partner Repository (Nov closed, Dec plan, New OB) · Build Dec 12, 2026 (v32)</p>
   </header>
 
   <section class="mrr-grid5" id="kpis">
@@ -446,7 +446,7 @@
       <div class="mrr-card" data-pstage="Agreement" role="button" tabindex="0"><span class="mrr-win">Agreement stage</span><div class="mrr-val dash-skeleton" data-source="pipeline_counts" data-field="agreement_arr" data-row="0">—</div><span class="mrr-win"><span data-source="pipeline_counts" data-field="agreement_n" data-row="0">—</span> prospects</span></div>
       <div class="mrr-card" data-pstage="high" role="button" tabindex="0"><span class="mrr-win">Closure &gt;80% (active)</span><div class="mrr-val dash-skeleton" data-source="pipeline_counts" data-field="high_arr" data-row="0">—</div><span class="mrr-win"><span data-source="pipeline_counts" data-field="high_n" data-row="0">—</span> prospects</span></div>
       <div class="mrr-card mrr-neg" data-pstage="stalled" role="button" tabindex="0"><span class="mrr-win">Dormant or dropped / hold</span><div class="mrr-val dash-skeleton" data-source="pipeline_counts" data-field="stalled_n" data-row="0">—</div><span class="mrr-win">prospects · <span data-source="pipeline_counts" data-field="stalled_arr" data-row="0">—</span> potential ARR</span></div>
-      <div class="mrr-card"><span class="mrr-win">Signed / onboarded (in New OB)</span><div class="mrr-val dash-skeleton" data-source="pipeline_counts" data-field="newob_n" data-row="0">—</div><span class="mrr-win">partners · <span data-source="pipeline_counts" data-field="signed_pending_n" data-row="0">—</span> signed but not on the New OB tab yet</span></div>
+      <div class="mrr-card"><span class="mrr-win">New OB at 80–100% / Closed</span><div class="mrr-val dash-skeleton" data-source="pipeline_counts" data-field="newob_n" data-row="0">—</div><span class="mrr-win">partners counted as revenue (Partner New OB tab)</span></div>
     </div>
     <div class="mrr-charts mt">
       <article class="mrr-chart-card mrr-wide"><h3>Pipeline potential ARR by stage</h3><p class="mrr-head2" id="pipe-head"></p><div class="mrr-chart sm dash-skeleton" id="chart-pipe"></div></article>
@@ -464,7 +464,7 @@
   </section>
 
 
-  <p class="mrr-note" id="note">Sum of <span data-source="mrr_summary" data-field="partners" data-row="0">—</span> partners (OND Partner - Expansion tab, Partner New OB tab and signed pipeline deals). Blank cells count as $0.</p>
+  <p class="mrr-note" id="note">Sum of <span data-source="mrr_summary" data-field="partners" data-row="0">—</span> partners (OND Partner - Expansion tab, plus Partner New OB tab rows at 80–100% or Closed Dec confidence). Blank cells count as $0.</p>
 </div>
 
 
@@ -951,11 +951,11 @@
       if (hi < 0) throw new Error('No “Partners” header found on the New OB tab');
       const head = values[hi].map((h) => String(h || '').trim());
       const col = (re) => head.findIndex((h) => re.test(h));
-      const iName = col(/^partners$/i), iSr = col(/^sr\.? ?no/i), iReg = col(/^region$/i), iBill = col(/^billing type$/i), iProd = col(/^product$/i), iKam = col(/^kam/i), iEnt = col(/^enterprise id/i);
+      const iName = col(/^partners$/i), iSr = col(/^sr\.? ?no/i), iReg = col(/^region$/i), iBill = col(/^billing type$/i), iProd = col(/^product$/i), iKam = col(/^(kam|closure poc)/i), iEnt = col(/^enterprise id/i);
       const iSales = col(/vini.*sales/i), iServ = col(/vini.*service/i), iAcq = col(/vini.*(acq|apprais)/i);
       const iImg = col(/^images?$/i), i360 = col(/^360$/), iVid = col(/^video$/i);
-      const iDec = col(/^dec(ember)?( mrr)?$/i), iClos = col(/^dec.*(closure|confidence)/i), iBlk = col(/^blockers?$/i), iLev = col(/^levers?$/i), iX = col(/cross.?sell/i);
-      if (iName < 0 || iDec < 0) throw new Error('Columns “Partners” and “Dec MRR” are needed on the New OB tab');
+      const iDec = col(/^(dec(ember)?|current month)( mrr)?$/i), iClos = col(/^dec.*(closure|confidence)/i), iBlk = col(/^blockers?$/i), iLev = col(/^levers?$/i), iX = col(/cross.?sell/i);
+      if (iName < 0 || iDec < 0) throw new Error('Columns “Partners” and “Current Month MRR” (or “Dec MRR”) are needed on the New OB tab');
       const at = (r, i) => (i >= 0 ? String(r[i] || '').trim() : '');
       const rows = values.slice(hi + 1).filter((r) => at(r, iName)).map((r) => {
         const vini = [truthy(at(r, iSales)) && 'Sales agent', truthy(at(r, iServ)) && 'Service agent', truthy(at(r, iAcq)) && 'Acquisition agent'].filter(Boolean);
@@ -1040,37 +1040,24 @@
   dash.calc('ond_all', {
     inputs: ['ond_sheet', 'newob_sheet', 'pipeline_sheet'],
     title: 'OND partners plus new onboardings',
-    description: 'Existing partners from the OND Partner - Expansion tab, plus the partners on the Partner New OB (Dec onwards) tab that are not already on the expansion tab, plus any pipeline deal marked Signed and Closed that is not on the New OB tab yet (MRR = its potential ARR ÷ 12 until the KAM adds it). New onboardings belong only to the New OB tab: if one also appears on the expansion tab, it is counted once, as a new onboarding, and flagged.',
+    description: 'Existing partners from the OND Partner - Expansion tab, plus the partners on the Partner New OB (Dec onwards) tab of the Spyne Partner Repository whose Dec Closure Confidence on that tab is 80-100% or Closed (Current Month MRR). Lower-confidence rows and pipeline-only deals are not counted as revenue. New onboardings belong only to the New OB tab: if one also appears on the expansion tab, it is counted once, as a new onboarding, and flagged.',
     fn: (ond_sheet, newob_sheet, pipeline_sheet) => {
       // Only new onboardings at 80-100% Dec closure confidence (or closed) count as revenue; the rest stay in the pipeline.
       const hiConf = (c) => /80\s*-\s*100|closed|>\s*80|^\s*100\s*%?\s*$/i.test(String(c || ''));
-      // Closure confidence for new onboardings comes from the Reseller TAM pipeline sheet whenever the deal is listed there.
-      const pConf = new Map(pipeline_sheet.filter((r) => String(r.closure_pct || '').trim()).map((r) => [obKey(r.company), (/signed|closed/i.test(r.status) && !/not/i.test(r.status)) || /^\s*100\s*%?\s*$/.test(String(r.closure_pct)) ? 'Closed' : String(r.closure_pct).trim()]));
-      newob_sheet = newob_sheet.map((r) => (pConf.has(obKey(r.partner)) ? { ...r, closure: pConf.get(obKey(r.partner)), dec_closure: pConf.get(obKey(r.partner)) } : r));
+      // New onboardings come only from the Partner New OB tab of the Spyne Partner Repository, using that tab's own Dec Closure Confidence.
       const nob = newob_sheet.filter((r) => hiConf(r.dec_closure)).filter((r, i, a) => a.findIndex((x) => obKey(x.partner) === obKey(r.partner)) === i);
-      const nobAll = new Set(newob_sheet.map((r) => obKey(r.partner)));
-      const have = new Set(nob.map((r) => obKey(r.partner)));
-      const signed = pipeline_sheet.filter((r) => (/signed|closed/i.test(r.status) || (/agreement/i.test(r.status) && hiConf(r.closure_pct))) && !/not/i.test(r.status) && !nobAll.has(obKey(r.company)))
-        .filter((r, i, a) => a.findIndex((x) => obKey(x.company) === obKey(r.company)) === i)
-        .map((r) => {
-          const sp = (r.sub_product || '').toLowerCase(), mrr = (r.potential_arr || 0) / 12;
-          const mods = [/image/.test(sp) && 'Images', /360/.test(sp) && '360 spin', /\+\s*v\b|video/.test(sp) && 'Video', /sales/.test(sp) && 'Sales agent', /service/.test(sp) && 'Service agent', /acq|apprais/.test(sp) && 'Acquisition agent'].filter(Boolean);
-          return { sr_no: null, new_ob: true, from_pipeline: true, partner: r.company, enterprise_ids: '', region: r.region, billing_type: '', product: r.product, kam: r.closure_poc, modules: mods.join(', '),
-            images_live: /image/.test(sp), spin360_live: /360/.test(sp), video_live: /\+\s*v\b|video/.test(sp), jul_mrr: 0, aug_mrr: 0, sep_mrr: 0, oct_predicted: mrr, dec_forecast: null, dec_arr: mrr * 12,
-            closure: 'Closed', dec_closure: 'Closed', blocker: '', lever: (/agreement/i.test(r.status) ? 'Agreement stage' : 'Signed') + ' in the pipeline sheet; not on the New OB tab yet (MRR = potential ARR ÷ 12 until the KAM confirms).', cross_sell_product: '', expansion_opportunity: '', expansion_remarks: '', jul_raw: null };
-        });
-      const obKeys = new Set([...nob.map((r) => obKey(r.partner)), ...signed.map((r) => obKey(r.partner))]);
+      const obKeys = new Set(nob.map((r) => obKey(r.partner)));
       const dup = new Set(ond_sheet.filter((r) => obKeys.has(obKey(r.partner))).map((r) => obKey(r.partner)));
       const exp = ond_sheet.filter((r) => !r.new_ob && !dup.has(obKey(r.partner)));
       const flag = (r) => (dup.has(obKey(r.partner)) ? { ...r, also_on_expansion: true, lever: [r.lever, 'Also listed on the OND Partner - Expansion tab: counted only as a new onboarding; remove it from the expansion tab.'].filter(Boolean).join('\n') } : r);
-      return [...exp, ...nob.map(flag), ...signed.map(flag)];
+      return [...exp, ...nob.map(flag)];
     },
   });
 
   dash.calc('pipeline', {
     inputs: ['pipeline_sheet', 'ond_all'],
     title: 'New partner pipeline',
-    description: 'Prospects on the Qualified L- Demo Done tab, one row per company (duplicates dropped), leaving out anyone already counted as revenue: existing partners, the Partner New OB tab, and Signed and Closed deals (which count as new onboardings). Status is grouped into Agreement, Testing, Intro call, Signed, Dormant, Dropped / hold and Not set.',
+    description: 'Prospects on the Qualified L- Demo Done tab, one row per company (duplicates dropped), leaving out anyone already counted as revenue: existing partners, and the 80-100% / Closed rows of the Partner New OB tab. Status is grouped into Agreement, Testing, Intro call, Signed, Dormant, Dropped / hold and Not set.',
     fn: (pipeline_sheet, ond_all) => {
       const taken = new Set(ond_all.map((r) => obKey(r.partner)));
       const seen = new Set();
@@ -2710,8 +2697,7 @@
     });
     const have = new Set(fr.data.map((r) => key(r.partner))); const seen = new Set();
     const nb = dash.data('newob_sheet');
-    const pcf = new Map(pipe.filter((x) => String(x.closure_pct || '').trim()).map((x) => [key(x.company), (/signed|closed/i.test(x.status) && !/not/i.test(x.status)) || /^\s*100\s*%?\s*$/.test(String(x.closure_pct)) ? 'Closed' : String(x.closure_pct).trim()]));
-    (nb.status === 'ok' ? nb.data : []).map((r) => (pcf.has(key(r.partner)) ? { ...r, dec_closure: pcf.get(key(r.partner)) } : r)).forEach((r) => {
+    (nb.status === 'ok' ? nb.data : []).forEach((r) => {
       const k = key(r.partner); if (!k || have.has(k) || conf(r.dec_closure) < 2) return; have.add(k);
       const decTab = r.oct_predicted || 0, pot = Math.max(potByKey.get(k) || 0, decTab); if (!pot) return;
       const f0 = Math.max(0.25, Math.round((decTab / pot) * 4) / 4), c = conn.get(r.partner) || {};
