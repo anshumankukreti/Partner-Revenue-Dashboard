@@ -194,7 +194,7 @@
   <header class="mrr-head" id="summary">
     <h1>Partnership Revenue Dashboard</h1>
     <p>December is projected at <b class="dash-skeleton" data-source="mrr_summary" data-field="oct_run_rate_arr" data-row="0">—</b> ARR (<b class="dash-skeleton" data-source="mrr_summary" data-field="oct_predicted" data-row="0">—</b> MRR), <b class="dash-skeleton" data-source="mrr_summary" data-field="arr_impact" data-row="0">—</b> ARR on November: <b class="dash-skeleton" data-source="mrr_summary" data-field="exp_arr" data-row="0">—</b> from expansion, <b class="dash-skeleton" data-source="mrr_summary" data-field="newob_arr" data-row="0">—</b> from new onboardings, <b class="dash-skeleton" data-source="mrr_summary" data-field="neg_arr" data-row="0">—</b> from churn and contraction.</p>
-    <p class="mrr-note">Sources: Finance Master Sheet (Sep–Oct) · Partner Repository (Nov closed, Dec plan, New OB) · Build Dec 8, 2026 (v29)</p>
+    <p class="mrr-note">Sources: Finance Master Sheet (Sep–Oct) · Partner Repository (Nov closed, Dec plan, New OB) · Build Dec 8, 2026 (v30)</p>
   </header>
 
   <section class="mrr-grid5" id="kpis">
@@ -1045,7 +1045,7 @@
       // Only new onboardings at 80-100% Dec closure confidence (or closed) count as revenue; the rest stay in the pipeline.
       const hiConf = (c) => /80\s*-\s*100|closed|>\s*80|^\s*100\s*%?\s*$/i.test(String(c || ''));
       // Closure confidence for new onboardings comes from the Reseller TAM pipeline sheet whenever the deal is listed there.
-      const pConf = new Map(pipeline_sheet.filter((r) => String(r.closure_pct || '').trim()).map((r) => [obKey(r.company), String(r.closure_pct).trim()]));
+      const pConf = new Map(pipeline_sheet.filter((r) => String(r.closure_pct || '').trim()).map((r) => [obKey(r.company), /signed|closed/i.test(r.status) && !/not/i.test(r.status) ? '100%' : String(r.closure_pct).trim()]));
       newob_sheet = newob_sheet.map((r) => (pConf.has(obKey(r.partner)) ? { ...r, closure: pConf.get(obKey(r.partner)), dec_closure: pConf.get(obKey(r.partner)) } : r));
       const nob = newob_sheet.filter((r) => hiConf(r.dec_closure)).filter((r, i, a) => a.findIndex((x) => obKey(x.partner) === obKey(r.partner)) === i);
       const nobAll = new Set(newob_sheet.map((r) => obKey(r.partner)));
@@ -2710,7 +2710,7 @@
     });
     const have = new Set(fr.data.map((r) => key(r.partner))); const seen = new Set();
     const nb = dash.data('newob_sheet');
-    const pcf = new Map(pipe.filter((x) => String(x.closure_pct || '').trim()).map((x) => [key(x.company), String(x.closure_pct).trim()]));
+    const pcf = new Map(pipe.filter((x) => String(x.closure_pct || '').trim()).map((x) => [key(x.company), /signed|closed/i.test(x.status) && !/not/i.test(x.status) ? '100%' : String(x.closure_pct).trim()]));
     (nb.status === 'ok' ? nb.data : []).map((r) => (pcf.has(key(r.partner)) ? { ...r, dec_closure: pcf.get(key(r.partner)) } : r)).forEach((r) => {
       const k = key(r.partner); if (!k || have.has(k) || conf(r.dec_closure) < 2) return; have.add(k);
       const decTab = r.oct_predicted || 0, pot = Math.max(potByKey.get(k) || 0, decTab); if (!pot) return;
