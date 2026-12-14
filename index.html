@@ -194,7 +194,7 @@
   <header class="mrr-head" id="summary">
     <h1>Partnership Revenue Dashboard</h1>
     <p>December is projected at <b class="dash-skeleton" data-source="mrr_summary" data-field="oct_run_rate_arr" data-row="0">—</b> ARR (<b class="dash-skeleton" data-source="mrr_summary" data-field="oct_predicted" data-row="0">—</b> MRR), <b class="dash-skeleton" data-source="mrr_summary" data-field="arr_impact" data-row="0">—</b> ARR on November: <b class="dash-skeleton" data-source="mrr_summary" data-field="exp_arr" data-row="0">—</b> from expansion, <b class="dash-skeleton" data-source="mrr_summary" data-field="newob_arr" data-row="0">—</b> from new onboardings, <b class="dash-skeleton" data-source="mrr_summary" data-field="neg_arr" data-row="0">—</b> from churn and contraction.</p>
-    <p class="mrr-note">Sources: Finance Master Sheet (Sep–Oct) · Partner Repository (Nov closed, Dec plan, New OB) · Build Dec 12, 2026 (v33)</p>
+    <p class="mrr-note">Sources: Finance Master Sheet (Sep–Oct) · Partner Repository (Nov closed, Dec plan, New OB) · Build Dec 12, 2026 (v34)</p>
   </header>
 
   <section class="mrr-grid5" id="kpis">
@@ -560,13 +560,14 @@
   });
 
   // Phased churn agreed with the team: the partner's October MRR runs off in equal thirds over Nov, Dec and Jan (Nov 2/3, Dec 1/3, Jan $0).
-  const PHASED_CHURN = { metadome: { months: ['Nov', 'Dec', 'Jan'], note: 'Churn of 33.3% a month over Nov, Dec and Jan' } };
+  const PHASED_CHURN = { metadome: { months: ['Dec', 'Jan', 'Feb'], note: 'Churn of 33.3% of Nov MRR a month over Dec, Jan and Feb ($0 from Feb)' } };
   const phaseChurn = (r) => {
     const k = String(r.partner || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-    const p = PHASED_CHURN[k]; const base = r.aug_mrr || 0;
+    const p = PHASED_CHURN[k]; const base = r.sep_mrr || 0;
     if (!p || base < 0.5) return r;
-    const nov = base * 2 / 3, dec = base / 3;
-    return { ...r, sep_mrr: nov, oct_predicted: dec, plan_step: dec - nov, ond_nov_mrr: nov, nov_mismatch: Math.abs((r.finance_nov_mrr || 0) - nov) >= 1, phased_churn: true, churn_note: p.note, jan_mrr: 0, dec_basis: 'Phased churn' };
+    // November is the finance actual; it runs off in equal thirds: Dec 2/3, Jan 1/3, Feb $0.
+    const nov = base, dec = base * 2 / 3;
+    return { ...r, sep_mrr: nov, oct_predicted: dec, plan_step: dec - nov, nov_mismatch: false, phased_churn: true, churn_note: p.note, jan_mrr: base / 3, feb_mrr: 0, dec_basis: 'Phased churn' };
   };
   dash.calc('fin_rev', {
     inputs: ['finance_larr', 'ond_all'],
@@ -2679,8 +2680,8 @@
         Object.assign(o, { kind: 'New OB', basis: pot && f0 < 1 ? 'Ramp ' + Math.round(f0 * 100) + '% (Dec) → ' + Math.round(Math.min(1, f0 + 0.75) * 100) + '% (Mar) of ' + usd(pot * 12) + ' potential ARR' : 'At full potential ARR',
           confidence: r.dec_closure || '', signal: [hsFor(r.partner) && 'HubSpot ' + fmtDay(hsFor(r.partner)), c.next_step].filter(Boolean).join(' · ') });
       } else if (r.phased_churn) {
-        o.inc[0].neg = -dec;
-        Object.assign(o, { kind: 'Existing', basis: 'Phased churn: $0 from January', confidence: r.dec_closure || '', signal: c.summary || '' });
+        o.inc[0].neg = -dec / 2; o.inc[1].neg = -dec / 2;
+        Object.assign(o, { kind: 'Existing', basis: 'Phased churn: 33.3% of Nov MRR a month over Dec, Jan and Feb; $0 from February', confidence: r.dec_closure || '', signal: c.summary || '' });
       } else {
         const v = (dec - sep) / 3, hi = conf(r.dec_closure) >= 2, live = nov >= 0.5 || dec >= 0.5;
         const opp = hi ? (r.exp_opp_mrr || 0) : 0, xs = typeof xsClean === 'function' ? xsClean(od.cross_sell_product) : [];
