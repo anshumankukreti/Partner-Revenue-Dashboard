@@ -194,7 +194,7 @@
   <header class="mrr-head" id="summary">
     <h1>Partnership Revenue Dashboard</h1>
     <p>December is projected at <b class="dash-skeleton" data-source="mrr_summary" data-field="oct_run_rate_arr" data-row="0">—</b> ARR (<b class="dash-skeleton" data-source="mrr_summary" data-field="oct_predicted" data-row="0">—</b> MRR), <b class="dash-skeleton" data-source="mrr_summary" data-field="arr_impact" data-row="0">—</b> ARR on November: <b class="dash-skeleton" data-source="mrr_summary" data-field="exp_arr" data-row="0">—</b> from expansion, <b class="dash-skeleton" data-source="mrr_summary" data-field="newob_arr" data-row="0">—</b> from new onboardings, <b class="dash-skeleton" data-source="mrr_summary" data-field="neg_arr" data-row="0">—</b> from churn and contraction.</p>
-    <p class="mrr-note">Sources: Finance Master Sheet (Sep–Oct) · Partner Repository (Nov closed, Dec plan, New OB) · Build Dec 12, 2026 (v35)</p>
+    <p class="mrr-note">Sources: Finance Master Sheet (Sep–Oct) · Partner Repository (Nov closed, Dec plan, New OB) · Build Dec 12, 2026 (v36)</p>
   </header>
 
   <section class="mrr-grid5" id="kpis">
@@ -1009,12 +1009,12 @@
       const col = (re) => head.findIndex((h) => re.test(h));
       const iCo = col(/^company$/i), iWeb = col(/^website/i), iPoc = col(/^poc$/i), iReg = col(/^region$/i), iType = col(/partner\/service type/i), iProd = col(/^product$/i), iSub = col(/^sub product/i),
         iSt = col(/^status$/i), iComm = col(/^commercial status/i), iCl = col(/^closure %/i), iDemo = col(/^demo/i), iPilot = col(/pilot status/i), iRem = col(/^remarks|^notes/i), iArr = col(/^pot\w*ial arr/i),
-        iSrc = col(/^source poc/i), iClo = col(/^closure poc/i), iNew = col(/^new closure poc/i), iNext = col(/^next steps/i), iHub = col(/hubspot/i);
+        iSrc = col(/^source poc/i), iClo = col(/^closure poc/i), iNew = col(/^new closure poc/i), iNext = col(/^next steps/i), iHub = col(/hubspot/i), iEng = col(/^engagement$/i), iMeet = col(/^meetings held/i), iFirst = col(/^first meeting/i);
       const at = (r, i) => (i >= 0 ? String(r[i] || '').trim() : '');
       const rows = values.slice(hi + 1).filter((r) => at(r, iCo)).map((r) => ({
         company: at(r, iCo), website: at(r, iWeb), poc: at(r, iPoc), region: at(r, iReg), partner_type: at(r, iType), product: at(r, iProd), sub_product: at(r, iSub),
         status: at(r, iSt), commercial_status: at(r, iComm), closure_pct: at(r, iCl), demo_week: at(r, iDemo), pilot_status: at(r, iPilot), remarks: at(r, iRem),
-        potential_arr: money(at(r, iArr)), source_poc: at(r, iSrc), closure_poc: at(r, iNew) || at(r, iClo), next_steps: at(r, iNext), hubspot: /^https?:/.test(at(r, iHub)) ? at(r, iHub) : '',
+        potential_arr: money(at(r, iArr)), source_poc: at(r, iSrc), closure_poc: at(r, iNew) || at(r, iClo), next_steps: at(r, iNext), engagement: at(r, iEng), meetings_held: Number(at(r, iMeet)) || 0, first_meeting: at(r, iFirst), hubspot: /^https?:/.test(at(r, iHub)) ? at(r, iHub) : '',
       }));
       return { rows, meta: [{ label: 'Tab', value: 'Qualified L- Demo Done' }] };
     },
@@ -2804,6 +2804,73 @@
   document.getElementById('jfm-search').addEventListener('input', (e) => { q = e.target.value.trim().toLowerCase(); draw(); });
   dash.onData(() => draw());
   setView();
+})();
+</script>
+<style>
+  #pipe-eng { margin-top: 1rem; }
+  #pipe-eng .eng-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: .75rem; }
+  #pipe-eng [data-eng] { cursor: pointer; }
+  #pipe-eng [data-eng].on { outline: 2px solid var(--color-fg, #222); outline-offset: 1px; }
+  #pipe-eng .eng-chart { margin-top: .9rem; display: grid; grid-template-columns: minmax(8rem, 13rem) 1fr 4.5rem; gap: .35rem .6rem; align-items: center; font-size: var(--cds-font-size-caption, .8rem); }
+  #pipe-eng .eng-bar { display: flex; height: 1.1rem; border-radius: 4px; overflow: hidden; background: color-mix(in srgb, var(--color-fg, #000) 6%, transparent); }
+  #pipe-eng .eng-bar span { display: block; height: 100%; cursor: pointer; }
+  #pipe-eng .eng-c { background: var(--color-chart-1, #2a6fdb); }
+  #pipe-eng .eng-r { background: var(--color-chart-3, #e0a43a); }
+  #pipe-eng .eng-legend { display: flex; gap: 1rem; margin-top: .6rem; font-size: var(--cds-font-size-caption, .8rem); }
+  #pipe-eng .eng-legend i { display: inline-block; width: .7rem; height: .7rem; border-radius: 2px; margin-right: .3rem; vertical-align: -1px; }
+  #pipe-eng .eng-lab { cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #pipe-eng .eng-num { text-align: right; font-variant-numeric: tabular-nums; }
+</style>
+<script>
+(() => {
+  const host = document.querySelector('#pipeline .mrr-charts') || document.querySelector('#pipeline .mrr-mini');
+  if (!host) return;
+  const box = document.createElement('div'); box.id = 'pipe-eng';
+  box.innerHTML = '<h3 class="mrr-subhead">Conversations</h3>' +
+    '<p class="mrr-head2">Active conversation = at least one meeting held with a spyne.ai attendee (Arali or Google Calendar): demo done, negotiation and later stages. Reachout done = first call or demo still pending, but outreach or other communication has happened. Dropped, on hold, dormant and signed deals are left out. Click a card or a bar to list the companies.</p>' +
+    '<div class="eng-cards" id="eng-cards"></div>' +
+    '<article class="mrr-chart-card mrr-wide" style="margin-top:.8rem"><h3>Conversations by company category</h3><div class="eng-chart" id="eng-chart"></div>' +
+    '<div class="eng-legend"><span><i class="eng-c"></i>Active conversation</span><span><i class="eng-r"></i>Reachout done</span></div></article>' +
+    '<div class="mrr-tbox" style="margin-top:.8rem"><table class="mrr-tbl" id="eng-table"><thead><tr><th>#</th><th>Company</th><th>Category</th><th>Stage</th><th class="num">Meetings held</th><th>First meeting</th><th>Status</th><th>Closure %</th><th class="num">Potential ARR</th><th>Owner</th></tr></thead><tbody></tbody></table></div>';
+  host.after(box);
+  let pick = { eng: 'all', cat: null };
+  const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  const usd0 = (n) => (n ? '$' + Math.round(n).toLocaleString('en-US') : '—');
+  function rows() {
+    const p = dash.data('pipeline'); if (p.status !== 'ok') return null;
+    return p.data.map((r) => ({ ...r, eng: String(r.engagement || '').trim(), cat: String(r.partner_type || '').trim() || 'Not set' }))
+      .filter((r) => r.eng === 'Active conversation' || r.eng === 'Reachout done');
+  }
+  function draw() {
+    const all = rows(); const tb = document.querySelector('#eng-table tbody');
+    if (!all) { tb.innerHTML = '<tr><td colspan="10" class="dash-skeleton">Loading…</td></tr>'; return; }
+    const conv = all.filter((r) => r.eng === 'Active conversation'), reach = all.filter((r) => r.eng === 'Reachout done');
+    const card = (k, title, list, sub) => '<article class="mrr-card" data-eng="' + k + '"><h2>' + title + '</h2><div class="mrr-val">' + list.length + '</div><div class="mrr-sub">' + sub + '</div></article>';
+    document.getElementById('eng-cards').innerHTML =
+      card('all', 'Total active conversations', all, 'Active conversations plus reachouts') +
+      card('conv', 'Active conversations', conv, 'At least one meeting held (demo done, negotiation and beyond)') +
+      card('reach', 'Reachout done', reach, 'First call or demo pending, communication started');
+    const cats = {}; all.forEach((r) => { const c = (cats[r.cat] = cats[r.cat] || { c: 0, r: 0 }); if (r.eng === 'Active conversation') c.c++; else c.r++; });
+    const list = Object.entries(cats).sort((a, b) => (b[1].c + b[1].r) - (a[1].c + a[1].r) || b[1].c - a[1].c);
+    const max = Math.max(1, ...list.map(([, v]) => v.c + v.r));
+    document.getElementById('eng-chart').innerHTML = list.map(([cat, v]) =>
+      '<div class="eng-lab" data-cat="' + esc(cat) + '" title="' + esc(cat) + '">' + esc(cat) + '</div>' +
+      '<div class="eng-bar">' + (v.c ? '<span class="eng-c" data-cat="' + esc(cat) + '" data-e="conv" style="width:' + (v.c / max * 100) + '%" title="' + esc(cat) + ': ' + v.c + ' active conversations"></span>' : '') +
+      (v.r ? '<span class="eng-r" data-cat="' + esc(cat) + '" data-e="reach" style="width:' + (v.r / max * 100) + '%" title="' + esc(cat) + ': ' + v.r + ' reachouts"></span>' : '') + '</div>' +
+      '<div class="eng-num">' + v.c + ' · ' + v.r + '</div>').join('');
+    box.querySelectorAll('[data-eng]').forEach((el) => { el.classList.toggle('on', !pick.cat && pick.eng === el.dataset.eng); el.onclick = () => { pick = { eng: el.dataset.eng, cat: null }; draw(); }; });
+    box.querySelectorAll('#eng-chart [data-cat]').forEach((el) => { el.onclick = (e) => { e.stopPropagation(); pick = { eng: el.dataset.e || 'all', cat: el.dataset.cat }; draw(); document.getElementById('eng-table').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }; });
+    const show = all.filter((r) => (pick.eng === 'all' || (pick.eng === 'conv') === (r.eng === 'Active conversation')) && (!pick.cat || r.cat === pick.cat))
+      .sort((a, b) => (a.eng === b.eng ? 0 : a.eng === 'Active conversation' ? -1 : 1) || (b.meetings_held || 0) - (a.meetings_held || 0) || (b.potential_arr || 0) - (a.potential_arr || 0));
+    tb.replaceChildren();
+    show.forEach((r, i) => {
+      const tr = tb.insertRow(); const c = (t, cls) => { const td = tr.insertCell(); if (cls) td.className = cls; td.textContent = t; return td; };
+      c(i + 1, 'mrr-sn'); c(r.company, 'name'); c(r.cat); c(r.eng); c(r.meetings_held || 0, 'num'); c(r.first_meeting || '—'); c(r.status || '—'); c(r.closure_pct || '—'); c(usd0(r.potential_arr), 'num'); c(r.closure_poc || '—');
+    });
+    if (!show.length) tb.innerHTML = '<tr><td colspan="10">No companies in this view.</td></tr>';
+  }
+  dash.onData(() => draw());
+  draw();
 })();
 </script>
 </body>
