@@ -194,7 +194,7 @@
   <header class="mrr-head" id="summary">
     <h1>Partnership Revenue Dashboard</h1>
     <p>December is projected at <b class="dash-skeleton" data-source="mrr_summary" data-field="oct_run_rate_arr" data-row="0">—</b> ARR (<b class="dash-skeleton" data-source="mrr_summary" data-field="oct_predicted" data-row="0">—</b> MRR), <b class="dash-skeleton" data-source="mrr_summary" data-field="arr_impact" data-row="0">—</b> ARR on November: <b class="dash-skeleton" data-source="mrr_summary" data-field="exp_arr" data-row="0">—</b> from expansion, <b class="dash-skeleton" data-source="mrr_summary" data-field="newob_arr" data-row="0">—</b> from new onboardings, <b class="dash-skeleton" data-source="mrr_summary" data-field="neg_arr" data-row="0">—</b> from churn and contraction.</p>
-    <p class="mrr-note">Sources: Finance Master Sheet (Sep–Oct) · Partner Repository (Nov closed, Dec plan, New OB) · Build Dec 12, 2026 (v40)</p>
+    <p class="mrr-note">Sources: Finance Master Sheet (Sep–Oct) · Partner Repository (Nov closed, Dec plan, New OB) · Build Dec 12, 2026 (v41)</p>
   </header>
 
   <section class="mrr-grid5" id="kpis">
@@ -1058,7 +1058,7 @@
   dash.calc('pipeline', {
     inputs: ['pipeline_sheet', 'ond_all'],
     title: 'New partner pipeline',
-    description: 'Prospects on the Qualified L- Demo Done tab, one row per company (duplicates dropped), leaving out anyone already counted as revenue: existing partners, and the 80-100% / Closed rows of the Partner New OB tab. Status is grouped into Agreement, Testing, Intro call, Signed, Dormant, Dropped / hold and Not set.',
+    description: 'Every company on the Qualified Leads - Partners tab, one row per company (duplicates dropped), including those already counted as New OB or existing partners, so the totals match the sheet. Status is grouped into Agreement, Testing, Intro call, Signed, Dormant, Dropped / hold and Not set.',
     fn: (pipeline_sheet, ond_all) => {
       const taken = new Set(ond_all.map((r) => obKey(r.partner)));
       const seen = new Set();
@@ -1068,7 +1068,6 @@
       pipeline_sheet.forEach((r) => {
         const k = obKey(r.company);
         if (!k || seen.has(k)) return; seen.add(k);
-        if (taken.has(k)) return;
         const g = grp(r.status);
         const MON = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
       const today = new Date(); const dates = [];
@@ -2921,8 +2920,8 @@
     '<div class="pv-grid">' +
       '<article class="pv-card"><h3>Pipeline funnel</h3><p class="sub">How far each company on the pipeline sheet has gone. Meetings come from Arali and Google Calendar (a spyne.ai attendee in the meeting).</p><div class="pv-funnel" id="pv-funnel"></div></article>' +
       '<article class="pv-card"><h3>Potential ARR by closure confidence</h3><p class="sub" id="pv-conf-sub">Every company on the pipeline sheet, ARR as written there.</p><div class="pv-rows" id="pv-conf"></div></article>' +
-      '<article class="pv-card"><h3>Conversations by owner</h3><p class="sub">Closure POC on the pipeline sheet.</p><div class="pv-rows" id="pv-own"></div></article>' +
-      '<article class="pv-card" style="grid-column:1/-1"><h3>Conversations by company category</h3><p class="sub">Companies per category, split by stage.</p><div class="pv-rows" id="pv-cat"></div></article>' +
+      '<article class="pv-card"><h3>Conversations by owner</h3><p class="sub">Closure POC on the pipeline sheet: companies, potential ARR, and active / reachout / M2.</p><div class="pv-rows" id="pv-own"></div></article>' +
+      '<article class="pv-card" style="grid-column:1/-1"><h3>Conversations by company category</h3><p class="sub">Companies and potential ARR per category, split by stage (active / reachout / M2).</p><div class="pv-rows" id="pv-cat"></div></article>' +
     '</div>' +
     '<div class="pv-legend"><span><i class="sw" style="background:var(--pv-c)"></i>Active conversation: at least one meeting held (demo done, negotiation and later)</span><span><i class="sw" style="background:var(--pv-r)"></i>Reachout done: first call or demo pending, communication started</span><span><i class="sw" style="background:var(--pv-m)"></i>Scheduled for M2: dropped, on hold, dormant or signed, or no contact yet</span></div>' +
     '<div class="pv-listhead"><b id="pv-label">All companies</b><button type="button" id="pv-clear" hidden>Show all</button></div>' +
@@ -2953,11 +2952,11 @@
     el.innerHTML = groups.map(([name, g]) => {
       const tot = g.c + g.r + g.m;
       const seg = (k, st, n) => n ? '<span data-p="' + kind + '|' + esc(name) + '|' + st + '" data-t="' + esc(name) + ': ' + n + ' ' + st.toLowerCase() + '" style="width:' + (n / maxV * 100) + '%;background:' + COL[st] + '"></span>' : '';
-      return '<div class="pv-lab" data-p="' + kind + '|' + esc(name) + '|" title="' + esc(name) + '">' + esc(name) + '</div><div class="pv-bar">' + seg('c', ST[0], g.c) + seg('r', ST[1], g.r) + seg('m', ST[2], g.m) + '</div><div class="pv-num"><b>' + tot + '</b> · ' + g.c + ' / ' + g.r + ' / ' + g.m + '</div>';
+      return '<div class="pv-lab" data-p="' + kind + '|' + esc(name) + '|" title="' + esc(name) + '">' + esc(name) + '</div><div class="pv-bar">' + seg('c', ST[0], g.c) + seg('r', ST[1], g.r) + seg('m', ST[2], g.m) + '</div><div class="pv-num"><b>' + tot + '</b> · ' + usd(g.arr) + ' · ' + g.c + ' / ' + g.r + ' / ' + g.m + '</div>';
     }).join('');
   }
   function group(all, f) {
-    const o = {}; all.forEach((r) => { const k = f(r); const g = (o[k] = o[k] || { c: 0, r: 0, m: 0, arr: 0 }); g[KEY[r.eng]]++; });
+    const o = {}; all.forEach((r) => { const k = f(r); const g = (o[k] = o[k] || { c: 0, r: 0, m: 0, arr: 0 }); g[KEY[r.eng]]++; g.arr += r.potential_arr || 0; });
     return Object.entries(o).sort((a, b) => (b[1].c + b[1].r + b[1].m) - (a[1].c + a[1].r + a[1].m) || b[1].c - a[1].c);
   }
   function matches(r) {
@@ -2983,7 +2982,8 @@
     const kpi = (st, title, v, sub) => '<div class="pv-kpi" data-p="kpi||' + st + '"><div class="k">' + (st ? '<i class="sw" style="background:' + COL[st] + '"></i>' : '') + title + '</div><div class="v">' + v + '</div>' +
       '<div class="pv-mix">' + ST.map((s) => '<i style="flex:' + (st && s !== st ? 0.0001 : cnt(s)) + ';background:' + (st && s !== st ? 'var(--pv-track)' : COL[s]) + '"></i>').join('') + '</div><div class="s">' + sub + '</div></div>';
     document.getElementById('pv-kpis').innerHTML =
-      kpi('', 'Total conversations', n, 'Every company on the sheet · ' + usd(all.reduce((t, r) => t + (r.potential_arr || 0), 0)) + ' potential ARR') +
+      kpi('', 'Total conversations', n, 'Every company on the pipeline sheet') +
+      '<div class="pv-kpi" data-p="kpi||"><div class="k">Total potential ARR</div><div class="v">' + usd(all.reduce((t, r) => t + (r.potential_arr || 0), 0)) + '</div><div class="pv-mix">' + ST.map((s) => '<i style="flex:' + (all.filter((r) => r.eng === s).reduce((t, r) => t + (r.potential_arr || 0), 0) || 0.0001) + ';background:' + COL[s] + '"></i>').join('') + '</div><div class="s">All ' + n + ' companies · ' + all.filter((r) => !r.potential_arr).length + ' not sized yet</div></div>' +
       kpi(ST[0], 'Active conversations', cnt(ST[0]), Math.round(cnt(ST[0]) / n * 100) + '% · meeting held') +
       kpi(ST[1], 'Reachout done', cnt(ST[1]), Math.round(cnt(ST[1]) / n * 100) + '% · demo pending') +
       kpi(ST[2], 'Scheduled for M2', cnt(ST[2]), Math.round(cnt(ST[2]) / n * 100) + '% · revisit next month');
