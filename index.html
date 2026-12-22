@@ -194,7 +194,7 @@
   <header class="mrr-head" id="summary">
     <h1>Partnership Revenue Dashboard</h1>
     <p>December is projected at <b class="dash-skeleton" data-source="mrr_summary" data-field="oct_run_rate_arr" data-row="0">—</b> ARR (<b class="dash-skeleton" data-source="mrr_summary" data-field="oct_predicted" data-row="0">—</b> MRR), <b class="dash-skeleton" data-source="mrr_summary" data-field="arr_impact" data-row="0">—</b> ARR on November: <b class="dash-skeleton" data-source="mrr_summary" data-field="exp_arr" data-row="0">—</b> from expansion, <b class="dash-skeleton" data-source="mrr_summary" data-field="newob_arr" data-row="0">—</b> from new onboardings, <b class="dash-skeleton" data-source="mrr_summary" data-field="neg_arr" data-row="0">—</b> from churn and contraction.</p>
-    <p class="mrr-note">Sources: Finance Master Sheet (Sep–Oct) · Partner Repository (Nov closed, Dec plan, New OB) · Build Dec 23, 2026 (v49)</p>
+    <p class="mrr-note">Sources: Finance Master Sheet (Sep–Oct) · Partner Repository (Nov closed, Dec plan, New OB) · Build Dec 23, 2026 (v50)</p>
   </header>
 
   <section class="mrr-grid5" id="kpis">
@@ -3415,7 +3415,7 @@ const root = document.querySelector('.mrr'); if (!root || document.getElementByI
 const box = document.createElement('section'); box.id = 'pfocus'; box.setAttribute('aria-label', 'Product focus');
 const K = (n) => (n >= 1e6 ? '$' + (n / 1e6).toFixed(2) + 'M' : n >= 1e3 ? '$' + Math.round(n / 1e3) + 'K' : '$' + Math.round(n));
 const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
-const sm = (a) => a.reduce((t, x) => t + x.v, 0), tc = (s) => s.replace(/\b\w/g, (c) => c.toUpperCase());
+const sm = (a) => [...a.reduce((m, x) => m.set(x.name, Math.max(m.get(x.name) || 0, x.v)), new Map()).values()].reduce((t, v) => t + v, 0), tc = (s) => s.replace(/\b\w/g, (c) => c.toUpperCase());
 const nm = (s) => /convo/i.test(s) ? 'Image + conversational agents' : /smart\s*frame/i.test(s) ? 'Smartframe' : /smart\s*view|vdp/i.test(s) ? 'Smartview VDP agent' : /recall/i.test(s) ? 'Service recall' : /acq.*lead/i.test(s) ? 'Acquisition agent - leads' : /acq.*negot/i.test(s) ? 'Acquisition agent - negotiation' : /sales/i.test(s) ? 'Sales agent' : /acq/i.test(s) ? 'Acquisition agent' : /serv/i.test(s) ? 'Service agent' : /3d/i.test(s) ? 'Studio 3D' : /360\s*\+\s*v/i.test(s) ? 'Image + 360 + Video' : /^image\s*\+\s*360$/i.test(s) ? 'Image + 360' : tc(s.toLowerCase()).replace('Qc ', 'QC ');
 const famOf = (n, p) => /smartview|frame|image|360|video|3d|studio|instant|publish|whitelabel|qc/i.test(n) ? 'Studio AI' : /agent|recall|receptionist|vini/i.test(n) ? 'Vini AI' : /vini/i.test(p) ? 'Vini AI' : /studio/i.test(p) ? 'Studio AI' : 'Product not set';
 let open = null;
@@ -3429,12 +3429,12 @@ const G = new Map(), add = (fam, sub, side, name, v, note) => { const k = fam + 
 os.data.forEach((r) => {
 const opp = (r.exp_opp_mrr || 0) * 12, xs = String(r.cross_sell_product || '').split(/\n|;|,/).map((x) => x.replace(/^[\s\-•]+/, '').trim()).filter(Boolean);
 if (!xs.length) { if (opp) add('Studio AI', 'Expansion, product not named', 'e', r.partner, opp, ''); return; }
-xs.forEach((x) => { const n = nm(x); add(famOf(n, ''), n, 'e', r.partner, opp / xs.length, xs.length > 1 ? 'ARR split across ' + xs.length + ' products' : ''); });
+xs.forEach((x) => { const n = nm(x); add(famOf(n, ''), n, 'e', r.partner, opp, xs.length > 1 ? 'full ARR under each of its ' + xs.length + ' products, counted once in totals' : ''); });
 });
 pl.data.filter((r) => String(r.company || '').trim()).forEach((r) => {
 const p = String(r.product || ''), ss = [r.sub_product, r.sub_product2].map((x) => String(x || '').trim()).filter(Boolean);
 if (!ss.length) return add(famOf('', p), 'Sub-product not set', 'p', r.company, r.potential_arr || 0, r.status || '');
-ss.forEach((s) => { const n = nm(s); add(famOf(n, p), n, 'p', r.company, (r.potential_arr || 0) / ss.length, (r.status || '') + (ss.length > 1 ? ' · ARR split across ' + ss.length + ' sub-products' : '')); });
+ss.forEach((s) => { const n = nm(s); add(famOf(n, p), n, 'p', r.company, r.potential_arr || 0, (r.status || '') + (ss.length > 1 ? ' · full ARR under each of its ' + ss.length + ' sub-products, counted once in totals' : '')); });
 });
 const FO = ['Studio AI', 'Vini AI', 'Studio AI + Vini AI', 'Product not set'];
 const rows = [...G.values()].sort((a, b) => FO.indexOf(a.fam) - FO.indexOf(b.fam) || (sm(b.e) + sm(b.p)) - (sm(a.e) + sm(a.p)));
@@ -3442,7 +3442,7 @@ const uq = (a) => new Set(a.map((x) => x.name)).size;
 const cells = (e, p) => '<td class="n">' + (e.length ? uq(e) : '—') + '</td><td class="n">' + (e.length ? K(sm(e)) : '—') + '</td><td class="n">' + (p.length ? uq(p) : '—') + '</td><td class="n">' + (p.length ? K(sm(p)) : '—') + '</td><td class="n"><b>' + K(sm(e) + sm(p)) + '</b></td>';
 const det = (k, e, p) => open !== k ? '' : '<tr class="x"><td colspan="6">' + (e.length ? '<b>Existing:</b> ' + e.sort((a, b) => b.v - a.v).map((x) => esc(x.name) + ' ' + K(x.v) + (x.note ? ' (' + x.note + ')' : '')).join(', ') + '<br>' : '') +
 (p.length ? '<b>Pipeline:</b> ' + p.sort((a, b) => b.v - a.v).map((x) => esc(x.name) + ' ' + (x.v ? K(x.v) : 'not sized') + (x.note ? ' · ' + esc(x.note) : '')).join(', ') : '') + '</td></tr>';
-let h = '<h3>Product focus: existing partners vs new pipeline</h3><p class="sub">Existing partners: upsell / cross-sell product and expansion ARR from the OND tab. New pipeline: product, sub-product and potential ARR from the pipeline sheet. Click a row for the names.</p>' +
+let h = '<h3>Product focus: existing partners vs new pipeline</h3><p class="sub">Existing partners: upsell / cross-sell product and expansion ARR from the OND tab. New pipeline: product, sub-product and potential ARR from the pipeline sheet. Two products on one company: full ARR on each row, counted once in totals. Click a row for the names.</p>' +
 '<table><thead><tr><th rowspan="2">Product · sub-product</th><th colspan="2" class="n">Existing partners</th><th colspan="2" class="n">New pipeline</th><th rowspan="2" class="n">Total potential ARR</th></tr><tr><th class="n"># partners</th><th class="n">Expansion ARR</th><th class="n"># prospects</th><th class="n">Potential ARR</th></tr></thead><tbody>';
 FO.forEach((f) => { const rs = rows.filter((g) => g.fam === f); if (!rs.length) return; const e = rs.flatMap((g) => g.e), p = rs.flatMap((g) => g.p);
 h += '<tr class="f r" data-k="' + esc(f) + '"><td>' + f + '</td>' + cells(e, p) + '</tr>' + det(f, e, p);
