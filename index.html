@@ -194,7 +194,7 @@
   <header class="mrr-head" id="summary">
     <h1>Partnership Revenue Dashboard</h1>
     <p>December is projected at <b class="dash-skeleton" data-source="mrr_summary" data-field="oct_run_rate_arr" data-row="0">—</b> ARR (<b class="dash-skeleton" data-source="mrr_summary" data-field="oct_predicted" data-row="0">—</b> MRR), <b class="dash-skeleton" data-source="mrr_summary" data-field="arr_impact" data-row="0">—</b> ARR on November: <b class="dash-skeleton" data-source="mrr_summary" data-field="exp_arr" data-row="0">—</b> from expansion, <b class="dash-skeleton" data-source="mrr_summary" data-field="newob_arr" data-row="0">—</b> from new onboardings, <b class="dash-skeleton" data-source="mrr_summary" data-field="neg_arr" data-row="0">—</b> from churn and contraction.</p>
-    <p class="mrr-note">Sources: Finance Master Sheet (Sep–Oct) · Partner Repository (Nov closed, Dec plan, New OB) · Build Dec 12, 2026 (v36)</p>
+    <p class="mrr-note">Sources: Finance Master Sheet (Sep–Oct) · Partner Repository (Nov closed, Dec plan, New OB) · Build Dec 12, 2026 (v37)</p>
   </header>
 
   <section class="mrr-grid5" id="kpis">
@@ -2816,6 +2816,7 @@
   #pipe-eng .eng-bar span { display: block; height: 100%; cursor: pointer; }
   #pipe-eng .eng-c { background: var(--color-chart-1, #2a6fdb); }
   #pipe-eng .eng-r { background: var(--color-chart-3, #e0a43a); }
+  #pipe-eng .eng-i { background: color-mix(in srgb, var(--color-fg, #000) 22%, transparent); }
   #pipe-eng .eng-legend { display: flex; gap: 1rem; margin-top: .6rem; font-size: var(--cds-font-size-caption, .8rem); }
   #pipe-eng .eng-legend i { display: inline-block; width: .7rem; height: .7rem; border-radius: 2px; margin-right: .3rem; vertical-align: -1px; }
   #pipe-eng .eng-lab { cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -2827,41 +2828,43 @@
   if (!host) return;
   const box = document.createElement('div'); box.id = 'pipe-eng';
   box.innerHTML = '<h3 class="mrr-subhead">Conversations</h3>' +
-    '<p class="mrr-head2">Active conversation = at least one meeting held with a spyne.ai attendee (Arali or Google Calendar): demo done, negotiation and later stages. Reachout done = first call or demo still pending, but outreach or other communication has happened. Dropped, on hold, dormant and signed deals are left out. Click a card or a bar to list the companies.</p>' +
+    '<p class="mrr-head2">Active conversation = at least one meeting held with a spyne.ai attendee (Arali or Google Calendar): demo done, negotiation and later stages. Reachout done = first call or demo still pending, but outreach or other communication has happened. Inactive = dropped, on hold, dormant or signed, or no contact yet. The four add up to every company on the pipeline sheet. Click a card or a bar to list the companies.</p>' +
     '<div class="eng-cards" id="eng-cards"></div>' +
     '<article class="mrr-chart-card mrr-wide" style="margin-top:.8rem"><h3>Conversations by company category</h3><div class="eng-chart" id="eng-chart"></div>' +
-    '<div class="eng-legend"><span><i class="eng-c"></i>Active conversation</span><span><i class="eng-r"></i>Reachout done</span></div></article>' +
+    '<div class="eng-legend"><span><i class="eng-c"></i>Active conversation</span><span><i class="eng-r"></i>Reachout done</span><span><i class="eng-i"></i>Inactive</span></div></article>' +
     '<div class="mrr-tbox" style="margin-top:.8rem"><table class="mrr-tbl" id="eng-table"><thead><tr><th>#</th><th>Company</th><th>Category</th><th>Stage</th><th class="num">Meetings held</th><th>First meeting</th><th>Status</th><th>Closure %</th><th class="num">Potential ARR</th><th>Owner</th></tr></thead><tbody></tbody></table></div>';
   host.after(box);
   let pick = { eng: 'all', cat: null };
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
   const usd0 = (n) => (n ? '$' + Math.round(n).toLocaleString('en-US') : '—');
   function rows() {
-    const p = dash.data('pipeline'); if (p.status !== 'ok') return null;
-    return p.data.map((r) => ({ ...r, eng: String(r.engagement || '').trim(), cat: String(r.partner_type || '').trim() || 'Not set' }))
-      .filter((r) => r.eng === 'Active conversation' || r.eng === 'Reachout done');
+    const p = dash.data('pipeline_sheet'); if (p.status !== 'ok') return null;
+    const d = Array.isArray(p.data) ? p.data : (p.data.rows || []);
+    return d.filter((r) => String(r.company || '').trim()).map((r) => { const e = String(r.engagement || '').trim(); return { ...r, eng: e === 'Active conversation' || e === 'Reachout done' ? e : 'Inactive', cat: String(r.partner_type || '').trim() || 'Not set' }; });
   }
   function draw() {
     const all = rows(); const tb = document.querySelector('#eng-table tbody');
     if (!all) { tb.innerHTML = '<tr><td colspan="10" class="dash-skeleton">Loading…</td></tr>'; return; }
-    const conv = all.filter((r) => r.eng === 'Active conversation'), reach = all.filter((r) => r.eng === 'Reachout done');
+    const conv = all.filter((r) => r.eng === 'Active conversation'), reach = all.filter((r) => r.eng === 'Reachout done'), inact = all.filter((r) => r.eng === 'Inactive');
     const card = (k, title, list, sub) => '<article class="mrr-card" data-eng="' + k + '"><h2>' + title + '</h2><div class="mrr-val">' + list.length + '</div><div class="mrr-sub">' + sub + '</div></article>';
     document.getElementById('eng-cards').innerHTML =
-      card('all', 'Total active conversations', all, 'Active conversations plus reachouts') +
+      card('all', 'Total conversations', all, 'Every company on the pipeline sheet') +
       card('conv', 'Active conversations', conv, 'At least one meeting held (demo done, negotiation and beyond)') +
-      card('reach', 'Reachout done', reach, 'First call or demo pending, communication started');
-    const cats = {}; all.forEach((r) => { const c = (cats[r.cat] = cats[r.cat] || { c: 0, r: 0 }); if (r.eng === 'Active conversation') c.c++; else c.r++; });
-    const list = Object.entries(cats).sort((a, b) => (b[1].c + b[1].r) - (a[1].c + a[1].r) || b[1].c - a[1].c);
-    const max = Math.max(1, ...list.map(([, v]) => v.c + v.r));
+      card('reach', 'Reachout done', reach, 'First call or demo pending, communication started') +
+      card('inact', 'Inactive', inact, 'Dropped, on hold, dormant or signed, or no contact yet');
+    const cats = {}; all.forEach((r) => { const c = (cats[r.cat] = cats[r.cat] || { c: 0, r: 0, i: 0 }); if (r.eng === 'Active conversation') c.c++; else if (r.eng === 'Reachout done') c.r++; else c.i++; });
+    const list = Object.entries(cats).sort((a, b) => (b[1].c + b[1].r + b[1].i) - (a[1].c + a[1].r + a[1].i) || b[1].c - a[1].c);
+    const max = Math.max(1, ...list.map(([, v]) => v.c + v.r + v.i));
     document.getElementById('eng-chart').innerHTML = list.map(([cat, v]) =>
       '<div class="eng-lab" data-cat="' + esc(cat) + '" title="' + esc(cat) + '">' + esc(cat) + '</div>' +
       '<div class="eng-bar">' + (v.c ? '<span class="eng-c" data-cat="' + esc(cat) + '" data-e="conv" style="width:' + (v.c / max * 100) + '%" title="' + esc(cat) + ': ' + v.c + ' active conversations"></span>' : '') +
-      (v.r ? '<span class="eng-r" data-cat="' + esc(cat) + '" data-e="reach" style="width:' + (v.r / max * 100) + '%" title="' + esc(cat) + ': ' + v.r + ' reachouts"></span>' : '') + '</div>' +
-      '<div class="eng-num">' + v.c + ' · ' + v.r + '</div>').join('');
+      (v.r ? '<span class="eng-r" data-cat="' + esc(cat) + '" data-e="reach" style="width:' + (v.r / max * 100) + '%" title="' + esc(cat) + ': ' + v.r + ' reachouts"></span>' : '') +
+      (v.i ? '<span class="eng-i" data-cat="' + esc(cat) + '" data-e="inact" style="width:' + (v.i / max * 100) + '%" title="' + esc(cat) + ': ' + v.i + ' inactive"></span>' : '') + '</div>' +
+      '<div class="eng-num">' + v.c + ' · ' + v.r + ' · ' + v.i + '</div>').join('');
     box.querySelectorAll('[data-eng]').forEach((el) => { el.classList.toggle('on', !pick.cat && pick.eng === el.dataset.eng); el.onclick = () => { pick = { eng: el.dataset.eng, cat: null }; draw(); }; });
     box.querySelectorAll('#eng-chart [data-cat]').forEach((el) => { el.onclick = (e) => { e.stopPropagation(); pick = { eng: el.dataset.e || 'all', cat: el.dataset.cat }; draw(); document.getElementById('eng-table').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }; });
-    const show = all.filter((r) => (pick.eng === 'all' || (pick.eng === 'conv') === (r.eng === 'Active conversation')) && (!pick.cat || r.cat === pick.cat))
-      .sort((a, b) => (a.eng === b.eng ? 0 : a.eng === 'Active conversation' ? -1 : 1) || (b.meetings_held || 0) - (a.meetings_held || 0) || (b.potential_arr || 0) - (a.potential_arr || 0));
+    const show = all.filter((r) => (pick.eng === 'all' || ({ conv: 'Active conversation', reach: 'Reachout done', inact: 'Inactive' })[pick.eng] === r.eng) && (!pick.cat || r.cat === pick.cat))
+      .sort((a, b) => (({ 'Active conversation': 0, 'Reachout done': 1, Inactive: 2 })[a.eng] - ({ 'Active conversation': 0, 'Reachout done': 1, Inactive: 2 })[b.eng]) || (b.meetings_held || 0) - (a.meetings_held || 0) || (b.potential_arr || 0) - (a.potential_arr || 0));
     tb.replaceChildren();
     show.forEach((r, i) => {
       const tr = tb.insertRow(); const c = (t, cls) => { const td = tr.insertCell(); if (cls) td.className = cls; td.textContent = t; return td; };
