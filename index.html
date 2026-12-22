@@ -194,7 +194,7 @@
   <header class="mrr-head" id="summary">
     <h1>Partnership Revenue Dashboard</h1>
     <p>December is projected at <b class="dash-skeleton" data-source="mrr_summary" data-field="oct_run_rate_arr" data-row="0">—</b> ARR (<b class="dash-skeleton" data-source="mrr_summary" data-field="oct_predicted" data-row="0">—</b> MRR), <b class="dash-skeleton" data-source="mrr_summary" data-field="arr_impact" data-row="0">—</b> ARR on November: <b class="dash-skeleton" data-source="mrr_summary" data-field="exp_arr" data-row="0">—</b> from expansion, <b class="dash-skeleton" data-source="mrr_summary" data-field="newob_arr" data-row="0">—</b> from new onboardings, <b class="dash-skeleton" data-source="mrr_summary" data-field="neg_arr" data-row="0">—</b> from churn and contraction.</p>
-    <p class="mrr-note">Sources: Finance Master Sheet (Sep–Oct) · Partner Repository (Nov closed, Dec plan, New OB) · Build Dec 12, 2026 (v37)</p>
+    <p class="mrr-note">Sources: Finance Master Sheet (Sep–Oct) · Partner Repository (Nov closed, Dec plan, New OB) · Build Dec 12, 2026 (v38)</p>
   </header>
 
   <section class="mrr-grid5" id="kpis">
@@ -2824,8 +2824,7 @@
 </style>
 <script>
 (() => {
-  const host = document.querySelector('#pipeline .mrr-charts') || document.querySelector('#pipeline .mrr-mini');
-  if (!host) return;
+  return; // replaced by the graphical pipeline view below
   const box = document.createElement('div'); box.id = 'pipe-eng';
   box.innerHTML = '<h3 class="mrr-subhead">Conversations</h3>' +
     '<p class="mrr-head2">Active conversation = at least one meeting held with a spyne.ai attendee (Arali or Google Calendar): demo done, negotiation and later stages. Reachout done = first call or demo still pending, but outreach or other communication has happened. Inactive = dropped, on hold, dormant or signed, or no contact yet. The four add up to every company on the pipeline sheet. Click a card or a bar to list the companies.</p>' +
@@ -2872,6 +2871,153 @@
     });
     if (!show.length) tb.innerHTML = '<tr><td colspan="10">No companies in this view.</td></tr>';
   }
+  dash.onData(() => draw());
+  draw();
+})();
+</script>
+<style>
+  #pipe-eng { margin: .4rem 0 1.2rem; --pv-c: #257de0; --pv-r: #f2a600; --pv-m: #b9b9b9; --pv-track: color-mix(in srgb, currentColor 7%, transparent); }
+  @media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) #pipe-eng { --pv-c: #338ced; --pv-r: #d28e05; --pv-m: #5c5c5c; } }
+  :root[data-theme="dark"] #pipe-eng { --pv-c: #338ced; --pv-r: #d28e05; --pv-m: #5c5c5c; }
+  #pipe-eng .pv-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .75rem; }
+  #pipe-eng .pv-kpi { border: 1px solid var(--color-border-line, #e5e5e5); border-radius: 10px; padding: .8rem .9rem; cursor: pointer; background: var(--color-panel, transparent); }
+  #pipe-eng .pv-kpi.on { outline: 2px solid currentColor; outline-offset: 1px; }
+  #pipe-eng .pv-kpi .k { font-size: var(--cds-font-size-caption, .8rem); color: var(--color-fg-muted, #666); display: flex; align-items: center; gap: .4rem; }
+  #pipe-eng .pv-kpi .v { font-size: 2rem; font-weight: 600; line-height: 1.15; margin: .15rem 0 .35rem; font-variant-numeric: tabular-nums; }
+  #pipe-eng .pv-kpi .s { font-size: var(--cds-font-size-caption, .78rem); color: var(--color-fg-muted, #666); }
+  #pipe-eng .sw { display: inline-block; width: .65rem; height: .65rem; border-radius: 3px; }
+  #pipe-eng .pv-mix { display: flex; height: .5rem; border-radius: 4px; overflow: hidden; gap: 2px; margin-bottom: .3rem; }
+  #pipe-eng .pv-mix i { display: block; height: 100%; border-radius: 4px; }
+  #pipe-eng .pv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: .9rem; margin-top: .9rem; }
+  #pipe-eng .pv-card { border: 1px solid var(--color-border-line, #e5e5e5); border-radius: 10px; padding: .9rem 1rem; }
+  #pipe-eng .pv-card h3 { margin: 0 0 .2rem; font-size: var(--cds-font-size-body, .95rem); font-weight: 600; }
+  #pipe-eng .pv-card .sub { margin: 0 0 .7rem; font-size: var(--cds-font-size-caption, .78rem); color: var(--color-fg-muted, #666); }
+  #pipe-eng .pv-rows { display: grid; grid-template-columns: minmax(7rem, 11rem) 1fr auto; gap: .45rem .6rem; align-items: center; font-size: var(--cds-font-size-caption, .8rem); }
+  #pipe-eng .pv-lab { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+  #pipe-eng .pv-bar { display: flex; gap: 2px; height: 1rem; }
+  #pipe-eng .pv-bar span { display: block; height: 100%; border-radius: 4px; cursor: pointer; min-width: 3px; }
+  #pipe-eng .pv-bar span:hover, #pipe-eng .pv-kpi:hover { filter: brightness(1.08); }
+  #pipe-eng .pv-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--color-fg-muted, #666); }
+  #pipe-eng .pv-num b { color: var(--color-fg, inherit); font-weight: 600; }
+  #pipe-eng .pv-funnel { display: grid; gap: .4rem; }
+  #pipe-eng .pv-step { display: grid; grid-template-columns: minmax(9rem, 13rem) 1fr; gap: .6rem; align-items: center; font-size: var(--cds-font-size-caption, .8rem); cursor: pointer; }
+  #pipe-eng .pv-step .f { height: 1.6rem; border-radius: 6px; background: var(--pv-c); display: flex; align-items: center; padding: 0 .5rem; color: #fff; font-weight: 600; min-width: 2.2rem; box-sizing: border-box; }
+  #pipe-eng .pv-step .f.m { background: var(--pv-r); color: #1a1a1a; }
+  #pipe-eng .pv-step .f.n { background: var(--pv-m); color: #1a1a1a; }
+  #pipe-eng .pv-step small { color: var(--color-fg-muted, #666); font-weight: 400; margin-left: .4rem; }
+  #pipe-eng .pv-legend { display: flex; flex-wrap: wrap; gap: .9rem; margin-top: .7rem; font-size: var(--cds-font-size-caption, .78rem); color: var(--color-fg-muted, #666); }
+  #pipe-eng .pv-legend span { display: inline-flex; align-items: center; gap: .35rem; }
+  #pipe-eng .pv-tip { position: fixed; z-index: 50; pointer-events: none; background: var(--color-fg, #191919); color: var(--color-bg, #fff); font-size: .75rem; padding: .35rem .5rem; border-radius: 6px; max-width: 18rem; display: none; }
+  #pipe-eng .pv-listhead { display: flex; align-items: center; gap: .6rem; margin-top: 1rem; font-size: var(--cds-font-size-caption, .8rem); }
+  #pipe-eng .pv-listhead button { font: inherit; font-size: .75rem; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--color-border-line, #ccc); background: transparent; cursor: pointer; }
+  #pipe-eng .pv-stage { display: inline-flex; align-items: center; gap: .35rem; white-space: nowrap; }
+</style>
+<script>
+(() => {
+  const sec = document.getElementById('pipeline'); if (!sec) return;
+  const head = sec.querySelector('h2'); if (!head) return;
+  const box = document.createElement('div'); box.id = 'pipe-eng';
+  box.innerHTML = '<div class="pv-kpis" id="pv-kpis"></div>' +
+    '<div class="pv-grid">' +
+      '<article class="pv-card"><h3>Pipeline funnel</h3><p class="sub">How far each company on the pipeline sheet has gone. Meetings come from Arali and Google Calendar (a spyne.ai attendee in the meeting).</p><div class="pv-funnel" id="pv-funnel"></div></article>' +
+      '<article class="pv-card"><h3>Conversations by company category</h3><p class="sub">Companies per category, split by stage.</p><div class="pv-rows" id="pv-cat"></div></article>' +
+      '<article class="pv-card"><h3>Potential ARR by closure confidence</h3><p class="sub">Active conversations and reachouts only, ARR as written on the sheet.</p><div class="pv-rows" id="pv-conf"></div></article>' +
+      '<article class="pv-card"><h3>Conversations by owner</h3><p class="sub">Closure POC on the pipeline sheet.</p><div class="pv-rows" id="pv-own"></div></article>' +
+    '</div>' +
+    '<div class="pv-legend"><span><i class="sw" style="background:var(--pv-c)"></i>Active conversation: at least one meeting held (demo done, negotiation and later)</span><span><i class="sw" style="background:var(--pv-r)"></i>Reachout done: first call or demo pending, communication started</span><span><i class="sw" style="background:var(--pv-m)"></i>Scheduled for M2: dropped, on hold, dormant or signed, or no contact yet</span></div>' +
+    '<div class="pv-listhead"><b id="pv-label">All companies</b><button type="button" id="pv-clear" hidden>Show all</button></div>' +
+    '<div class="mrr-tbox" style="margin-top:.4rem"><table class="mrr-tbl" id="eng-table"><thead><tr><th>#</th><th>Company</th><th>Category</th><th>Stage</th><th class="num">Meetings held</th><th>First meeting</th><th>Status</th><th>Closure %</th><th class="num">Potential ARR</th><th>Owner</th></tr></thead><tbody></tbody></table></div>' +
+    '<div class="pv-tip" id="pv-tip"></div>';
+  head.after(box);
+  const ST = ['Active conversation', 'Reachout done', 'Scheduled for M2'];
+  const COL = { 'Active conversation': 'var(--pv-c)', 'Reachout done': 'var(--pv-r)', 'Scheduled for M2': 'var(--pv-m)' };
+  const KEY = { 'Active conversation': 'c', 'Reachout done': 'r', 'Scheduled for M2': 'm' };
+  let pick = null;
+  const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  const usd = (n) => (n >= 1e6 ? '$' + (n / 1e6).toFixed(2) + 'M' : n >= 1e3 ? '$' + Math.round(n / 1e3) + 'K' : n ? '$' + Math.round(n) : '$0');
+  const tip = () => document.getElementById('pv-tip');
+  function rows() {
+    const p = dash.data('pipeline_sheet'); if (p.status !== 'ok') return null;
+    const d = Array.isArray(p.data) ? p.data : (p.data.rows || []);
+    return d.filter((r) => String(r.company || '').trim()).map((r) => {
+      const e = String(r.engagement || '').trim(); const st = String(r.status || '');
+      const cl = String(r.closure_pct || '');
+      return { ...r, eng: e === 'Active conversation' || e === 'Reachout done' ? e : 'Scheduled for M2', cat: String(r.partner_type || '').trim() || 'Not set',
+        owner: String(r.closure_poc || '').split(/[,/&]/)[0].trim() || 'Not set',
+        conf: /closed|signed/i.test(st) || /^\s*100/.test(cl) ? 'Closed / 100%' : /80\s*-\s*100|>\s*80/.test(cl) ? '80–100%' : /50\s*-\s*80/.test(cl) ? '50–80%' : /<\s*50|0\s*-\s*50|30\s*-\s*50/.test(cl) ? 'Under 50%' : 'Not set',
+        met: Number(r.meetings_held) > 0, nego: /agreement|commercial|negotiat/i.test(st), signed: /signed|closed/i.test(st) };
+    });
+  }
+  // A row of up to three stage segments; each segment and the label are clickable.
+  function stackRows(el, groups, maxV, kind) {
+    el.innerHTML = groups.map(([name, g]) => {
+      const tot = g.c + g.r + g.m;
+      const seg = (k, st, n) => n ? '<span data-p="' + kind + '|' + esc(name) + '|' + st + '" data-t="' + esc(name) + ': ' + n + ' ' + st.toLowerCase() + '" style="width:' + (n / maxV * 100) + '%;background:' + COL[st] + '"></span>' : '';
+      return '<div class="pv-lab" data-p="' + kind + '|' + esc(name) + '|" title="' + esc(name) + '">' + esc(name) + '</div><div class="pv-bar">' + seg('c', ST[0], g.c) + seg('r', ST[1], g.r) + seg('m', ST[2], g.m) + '</div><div class="pv-num"><b>' + tot + '</b> · ' + g.c + ' / ' + g.r + ' / ' + g.m + '</div>';
+    }).join('');
+  }
+  function group(all, f) {
+    const o = {}; all.forEach((r) => { const k = f(r); const g = (o[k] = o[k] || { c: 0, r: 0, m: 0, arr: 0 }); g[KEY[r.eng]]++; });
+    return Object.entries(o).sort((a, b) => (b[1].c + b[1].r + b[1].m) - (a[1].c + a[1].r + a[1].m) || b[1].c - a[1].c);
+  }
+  function matches(r) {
+    if (!pick) return true;
+    const [kind, name, st] = pick;
+    if (st && r.eng !== st) return false;
+    if (kind === 'cat') return r.cat === name;
+    if (kind === 'own') return r.owner === name;
+    if (kind === 'conf') return r.conf === name && r.eng !== 'Scheduled for M2';
+    if (kind === 'fun') return ({ all: true, comm: r.eng !== 'Scheduled for M2' || r.met, met: r.met, nego: r.nego || r.signed, signed: r.signed })[name];
+    return true;
+  }
+  function label() {
+    if (!pick) return 'All companies';
+    const [kind, name, st] = pick;
+    const FN = { all: 'All companies', comm: 'Communication started', met: 'At least one meeting held', nego: 'Agreement / commercial stage or signed', signed: 'Signed and closed' };
+    return [kind === 'fun' ? FN[name] : kind === 'kpi' ? '' : name, st].filter(Boolean).join(' · ') || 'All companies';
+  }
+  function draw() {
+    const all = rows(); const tb = document.querySelector('#eng-table tbody');
+    if (!all) { tb.innerHTML = '<tr><td colspan="10" class="dash-skeleton">Loading…</td></tr>'; return; }
+    const n = all.length, cnt = (st) => all.filter((r) => r.eng === st).length;
+    const kpi = (st, title, v, sub) => '<div class="pv-kpi" data-p="kpi||' + st + '"><div class="k">' + (st ? '<i class="sw" style="background:' + COL[st] + '"></i>' : '') + title + '</div><div class="v">' + v + '</div>' +
+      '<div class="pv-mix">' + ST.map((s) => '<i style="flex:' + (st && s !== st ? 0.0001 : cnt(s)) + ';background:' + (st && s !== st ? 'var(--pv-track)' : COL[s]) + '"></i>').join('') + '</div><div class="s">' + sub + '</div></div>';
+    document.getElementById('pv-kpis').innerHTML =
+      kpi('', 'Total conversations', n, 'Every company on the pipeline sheet') +
+      kpi(ST[0], 'Active conversations', cnt(ST[0]), Math.round(cnt(ST[0]) / n * 100) + '% · meeting held') +
+      kpi(ST[1], 'Reachout done', cnt(ST[1]), Math.round(cnt(ST[1]) / n * 100) + '% · demo pending') +
+      kpi(ST[2], 'Scheduled for M2', cnt(ST[2]), Math.round(cnt(ST[2]) / n * 100) + '% · revisit next month');
+    const fun = [['all', 'All companies', n, 'n'], ['comm', 'Communication started', all.filter((r) => r.eng !== ST[2] || r.met).length, 'm'], ['met', 'At least one meeting held', all.filter((r) => r.met).length, ''],
+      ['nego', 'Agreement / commercial or signed', all.filter((r) => r.nego || r.signed).length, ''], ['signed', 'Signed and closed', all.filter((r) => r.signed).length, '']];
+    document.getElementById('pv-funnel').innerHTML = fun.map(([k, t, v, cls]) => '<div class="pv-step" data-p="fun|' + k + '|"><span>' + t + '</span><div><div class="f ' + cls + '" style="width:' + Math.max(6, v / n * 100) + '%">' + v + '<small>' + Math.round(v / n * 100) + '%</small></div></div></div>').join('');
+    const cats = group(all, (r) => r.cat); stackRows(document.getElementById('pv-cat'), cats, Math.max(1, ...cats.map(([, g]) => g.c + g.r + g.m)), 'cat');
+    const owns = group(all, (r) => r.owner); stackRows(document.getElementById('pv-own'), owns, Math.max(1, ...owns.map(([, g]) => g.c + g.r + g.m)), 'own');
+    const live = all.filter((r) => r.eng !== ST[2]);
+    const CONF = ['Closed / 100%', '80–100%', '50–80%', 'Under 50%', 'Not set'];
+    const cg = CONF.map((c) => { const rs = live.filter((r) => r.conf === c); return [c, rs.filter((r) => r.eng === ST[0]).reduce((t, r) => t + (r.potential_arr || 0), 0), rs.filter((r) => r.eng === ST[1]).reduce((t, r) => t + (r.potential_arr || 0), 0), rs.length, rs.filter((r) => !r.potential_arr).length]; }).filter((x) => x[3] > 0);
+    const cmax = Math.max(1, ...cg.map((x) => x[1] + x[2]));
+    document.getElementById('pv-conf').innerHTML = cg.map(([c, a, b, k, uns]) => '<div class="pv-lab" data-p="conf|' + esc(c) + '|">' + esc(c) + '</div><div class="pv-bar">' +
+      (a ? '<span data-p="conf|' + esc(c) + '|' + ST[0] + '" data-t="' + esc(c) + ': ' + usd(a) + ' potential ARR in active conversations" style="width:' + (a / cmax * 100) + '%;background:var(--pv-c)"></span>' : '') +
+      (b ? '<span data-p="conf|' + esc(c) + '|' + ST[1] + '" data-t="' + esc(c) + ': ' + usd(b) + ' potential ARR in reachouts" style="width:' + (b / cmax * 100) + '%;background:var(--pv-r)"></span>' : '') +
+      '</div><div class="pv-num"><b>' + usd(a + b) + '</b> · ' + k + ' cos' + (uns ? ', ' + uns + ' not sized' : '') + '</div>').join('');
+    box.querySelectorAll('[data-p]').forEach((el) => {
+      const p = el.dataset.p.split('|'); const v = p[0] === 'kpi' ? (p[2] ? ['kpi', '', p[2]] : null) : [p[0], p[1], p[2] || ''];
+      el.classList.toggle('on', JSON.stringify(v) === JSON.stringify(pick));
+      el.onclick = (e) => { e.stopPropagation(); pick = v; draw(); document.getElementById('eng-table').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); };
+      if (el.dataset.t) { el.onmousemove = (e) => { const t = tip(); t.textContent = el.dataset.t; t.style.display = 'block'; t.style.left = (e.clientX + 12) + 'px'; t.style.top = (e.clientY + 12) + 'px'; }; el.onmouseleave = () => { tip().style.display = 'none'; }; }
+    });
+    document.getElementById('pv-label').textContent = label(); document.getElementById('pv-clear').hidden = !pick;
+    const show = all.filter(matches).sort((a, b) => ST.indexOf(a.eng) - ST.indexOf(b.eng) || (Number(b.meetings_held) || 0) - (Number(a.meetings_held) || 0) || (b.potential_arr || 0) - (a.potential_arr || 0));
+    tb.replaceChildren();
+    show.forEach((r, i) => {
+      const tr = tb.insertRow(); const c = (t, cls) => { const td = tr.insertCell(); if (cls) td.className = cls; td.textContent = t; return td; };
+      c(i + 1, 'mrr-sn'); c(r.company, 'name'); c(r.cat);
+      const s = tr.insertCell(); s.innerHTML = '<span class="pv-stage"><i class="sw" style="background:' + COL[r.eng] + '"></i>' + r.eng + '</span>';
+      c(Number(r.meetings_held) || 0, 'num'); c(r.first_meeting || '—'); c(r.status || '—'); c(r.closure_pct || '—'); c(r.potential_arr ? '$' + Math.round(r.potential_arr).toLocaleString('en-US') : '—', 'num'); c(r.closure_poc || '—');
+    });
+    if (!show.length) tb.innerHTML = '<tr><td colspan="10">No companies in this view.</td></tr>';
+  }
+  document.getElementById('pv-clear').onclick = () => { pick = null; draw(); };
   dash.onData(() => draw());
   draw();
 })();
