@@ -194,7 +194,7 @@
   <header class="mrr-head" id="summary">
     <h1>Partnership Revenue Dashboard</h1>
     <p>December is projected at <b class="dash-skeleton" data-source="mrr_summary" data-field="oct_run_rate_arr" data-row="0">—</b> ARR (<b class="dash-skeleton" data-source="mrr_summary" data-field="oct_predicted" data-row="0">—</b> MRR), <b class="dash-skeleton" data-source="mrr_summary" data-field="arr_impact" data-row="0">—</b> ARR on November: <b class="dash-skeleton" data-source="mrr_summary" data-field="exp_arr" data-row="0">—</b> from expansion, <b class="dash-skeleton" data-source="mrr_summary" data-field="newob_arr" data-row="0">—</b> from new onboardings, <b class="dash-skeleton" data-source="mrr_summary" data-field="neg_arr" data-row="0">—</b> from churn and contraction.</p>
-    <p class="mrr-note">Sources: Finance Master Sheet (Sep–Oct) · Partner Repository (Nov closed, Dec plan, New OB) · Build Dec 12, 2026 (v39)</p>
+    <p class="mrr-note">Sources: Finance Master Sheet (Sep–Oct) · Partner Repository (Nov closed, Dec plan, New OB) · Build Dec 12, 2026 (v40)</p>
   </header>
 
   <section class="mrr-grid5" id="kpis">
@@ -2920,7 +2920,7 @@
   box.innerHTML = '<div class="pv-kpis" id="pv-kpis"></div>' +
     '<div class="pv-grid">' +
       '<article class="pv-card"><h3>Pipeline funnel</h3><p class="sub">How far each company on the pipeline sheet has gone. Meetings come from Arali and Google Calendar (a spyne.ai attendee in the meeting).</p><div class="pv-funnel" id="pv-funnel"></div></article>' +
-      '<article class="pv-card"><h3>Potential ARR by closure confidence</h3><p class="sub">Active conversations and reachouts only, ARR as written on the sheet.</p><div class="pv-rows" id="pv-conf"></div></article>' +
+      '<article class="pv-card"><h3>Potential ARR by closure confidence</h3><p class="sub" id="pv-conf-sub">Every company on the pipeline sheet, ARR as written there.</p><div class="pv-rows" id="pv-conf"></div></article>' +
       '<article class="pv-card"><h3>Conversations by owner</h3><p class="sub">Closure POC on the pipeline sheet.</p><div class="pv-rows" id="pv-own"></div></article>' +
       '<article class="pv-card" style="grid-column:1/-1"><h3>Conversations by company category</h3><p class="sub">Companies per category, split by stage.</p><div class="pv-rows" id="pv-cat"></div></article>' +
     '</div>' +
@@ -2966,7 +2966,7 @@
     if (st && r.eng !== st) return false;
     if (kind === 'cat') return r.cat === name;
     if (kind === 'own') return r.owner === name;
-    if (kind === 'conf') return r.conf === name && r.eng !== 'Scheduled for M2';
+    if (kind === 'conf') return r.conf === name;
     if (kind === 'fun') return ({ all: true, comm: r.eng !== 'Scheduled for M2' || r.met, met: r.met, nego: r.nego || r.signed, signed: r.signed })[name];
     return true;
   }
@@ -2983,7 +2983,7 @@
     const kpi = (st, title, v, sub) => '<div class="pv-kpi" data-p="kpi||' + st + '"><div class="k">' + (st ? '<i class="sw" style="background:' + COL[st] + '"></i>' : '') + title + '</div><div class="v">' + v + '</div>' +
       '<div class="pv-mix">' + ST.map((s) => '<i style="flex:' + (st && s !== st ? 0.0001 : cnt(s)) + ';background:' + (st && s !== st ? 'var(--pv-track)' : COL[s]) + '"></i>').join('') + '</div><div class="s">' + sub + '</div></div>';
     document.getElementById('pv-kpis').innerHTML =
-      kpi('', 'Total conversations', n, 'Every company on the pipeline sheet') +
+      kpi('', 'Total conversations', n, 'Every company on the sheet · ' + usd(all.reduce((t, r) => t + (r.potential_arr || 0), 0)) + ' potential ARR') +
       kpi(ST[0], 'Active conversations', cnt(ST[0]), Math.round(cnt(ST[0]) / n * 100) + '% · meeting held') +
       kpi(ST[1], 'Reachout done', cnt(ST[1]), Math.round(cnt(ST[1]) / n * 100) + '% · demo pending') +
       kpi(ST[2], 'Scheduled for M2', cnt(ST[2]), Math.round(cnt(ST[2]) / n * 100) + '% · revisit next month');
@@ -2992,14 +2992,16 @@
     document.getElementById('pv-funnel').innerHTML = fun.map(([k, t, v, cls]) => '<div class="pv-step" data-p="fun|' + k + '|"><span>' + t + '</span><div><div class="f ' + cls + '" style="width:' + Math.max(6, v / n * 100) + '%">' + v + '<small>' + Math.round(v / n * 100) + '%</small></div></div></div>').join('');
     const cats = group(all, (r) => r.cat); stackRows(document.getElementById('pv-cat'), cats, Math.max(1, ...cats.map(([, g]) => g.c + g.r + g.m)), 'cat');
     const owns = group(all, (r) => r.owner); stackRows(document.getElementById('pv-own'), owns, Math.max(1, ...owns.map(([, g]) => g.c + g.r + g.m)), 'own');
-    const live = all.filter((r) => r.eng !== ST[2]);
     const CONF = ['Closed / 100%', '80–100%', '50–80%', 'Under 50%', 'Not set'];
-    const cg = CONF.map((c) => { const rs = live.filter((r) => r.conf === c); return [c, rs.filter((r) => r.eng === ST[0]).reduce((t, r) => t + (r.potential_arr || 0), 0), rs.filter((r) => r.eng === ST[1]).reduce((t, r) => t + (r.potential_arr || 0), 0), rs.length, rs.filter((r) => !r.potential_arr).length]; }).filter((x) => x[3] > 0);
-    const cmax = Math.max(1, ...cg.map((x) => x[1] + x[2]));
-    document.getElementById('pv-conf').innerHTML = cg.map(([c, a, b, k, uns]) => '<div class="pv-lab" data-p="conf|' + esc(c) + '|">' + esc(c) + '</div><div class="pv-bar">' +
-      (a ? '<span data-p="conf|' + esc(c) + '|' + ST[0] + '" data-t="' + esc(c) + ': ' + usd(a) + ' potential ARR in active conversations" style="width:' + (a / cmax * 100) + '%;background:var(--pv-c)"></span>' : '') +
-      (b ? '<span data-p="conf|' + esc(c) + '|' + ST[1] + '" data-t="' + esc(c) + ': ' + usd(b) + ' potential ARR in reachouts" style="width:' + (b / cmax * 100) + '%;background:var(--pv-r)"></span>' : '') +
-      '</div><div class="pv-num"><b>' + usd(a + b) + '</b> · ' + k + ' cos' + (uns ? ', ' + uns + ' not sized' : '') + '</div>').join('');
+    const sumArr = (rs, st) => rs.filter((r) => r.eng === st).reduce((t, r) => t + (r.potential_arr || 0), 0);
+    const cg = CONF.map((c) => { const rs = all.filter((r) => r.conf === c); return [c, sumArr(rs, ST[0]), sumArr(rs, ST[1]), rs.length, rs.filter((r) => !r.potential_arr).length, sumArr(rs, ST[2])]; }).filter((x) => x[3] > 0);
+    const cmax = Math.max(1, ...cg.map((x) => x[1] + x[2] + x[5]));
+    const totArr = all.reduce((t, r) => t + (r.potential_arr || 0), 0);
+    document.getElementById('pv-conf-sub').textContent = 'Every company on the pipeline sheet, ARR as written there: ' + usd(totArr) + ' across ' + n + ' companies (' + all.filter((r) => !r.potential_arr).length + ' not sized yet).';
+    const segA = (c, st, v, what) => (v ? '<span data-p="conf|' + esc(c) + '|' + st + '" data-t="' + esc(c) + ': ' + usd(v) + ' potential ARR, ' + what + '" style="width:' + (v / cmax * 100) + '%;background:' + COL[st] + '"></span>' : '');
+    document.getElementById('pv-conf').innerHTML = cg.map(([c, a, b, k, uns, m]) => '<div class="pv-lab" data-p="conf|' + esc(c) + '|">' + esc(c) + '</div><div class="pv-bar">' +
+      segA(c, ST[0], a, 'active conversations') + segA(c, ST[1], b, 'reachouts') + segA(c, ST[2], m, 'scheduled for M2') +
+      '</div><div class="pv-num"><b>' + usd(a + b + m) + '</b> · ' + k + ' cos' + (uns ? ', ' + uns + ' not sized' : '') + '</div>').join('');
     box.querySelectorAll('[data-p]').forEach((el) => {
       const p = el.dataset.p.split('|'); const v = p[0] === 'kpi' ? (p[2] ? ['kpi', '', p[2]] : null) : [p[0], p[1], p[2] || ''];
       el.classList.toggle('on', JSON.stringify(v) === JSON.stringify(pick));
