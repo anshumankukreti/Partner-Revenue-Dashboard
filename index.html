@@ -194,7 +194,7 @@
   <header class="mrr-head" id="summary">
     <h1>Partnership Revenue Dashboard</h1>
     <p>December is projected at <b class="dash-skeleton" data-source="mrr_summary" data-field="oct_run_rate_arr" data-row="0">—</b> ARR (<b class="dash-skeleton" data-source="mrr_summary" data-field="oct_predicted" data-row="0">—</b> MRR), <b class="dash-skeleton" data-source="mrr_summary" data-field="arr_impact" data-row="0">—</b> ARR on November: <b class="dash-skeleton" data-source="mrr_summary" data-field="exp_arr" data-row="0">—</b> from expansion, <b class="dash-skeleton" data-source="mrr_summary" data-field="newob_arr" data-row="0">—</b> from new onboardings, <b class="dash-skeleton" data-source="mrr_summary" data-field="neg_arr" data-row="0">—</b> from churn and contraction.</p>
-    <p class="mrr-note">Sources: Finance Master Sheet (Sep–Oct) · Partner Repository (Nov closed, Dec plan, New OB) · Build Dec 12, 2026 (v41)</p>
+    <p class="mrr-note">Sources: Finance Master Sheet (Sep–Oct) · Partner Repository (Nov closed, Dec plan, New OB) · Build Dec 12, 2026 (v42)</p>
   </header>
 
   <section class="mrr-grid5" id="kpis">
@@ -2910,6 +2910,15 @@
   #pipe-eng .pv-listhead { display: flex; align-items: center; gap: .6rem; margin-top: 1rem; font-size: var(--cds-font-size-caption, .8rem); }
   #pipe-eng .pv-listhead button { font: inherit; font-size: .75rem; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--color-border-line, #ccc); background: transparent; cursor: pointer; }
   #pipe-eng .pv-stage { display: inline-flex; align-items: center; gap: .35rem; white-space: nowrap; }
+  #pipeline > p, #pipeline > .mrr-mini, #pipeline > .mrr-tools, #pipeline > #pipeline-table { display: none; }
+  #pipe-stg { margin-top: .9rem; }
+  #pipe-stg .pv-total { display: grid; grid-template-columns: minmax(7rem, 11rem) 1fr auto; gap: .6rem; align-items: center; padding-bottom: .7rem; margin-bottom: .7rem; border-bottom: 1px solid var(--color-border-line, #e5e5e5); }
+  #pipe-stg .pv-total .tl { font-weight: 600; }
+  #pipe-stg .pv-total .tv { font-size: 1.6rem; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+  #pipe-stg .pv-total .pv-bar { height: 1.6rem; }
+  #pipe-stg .pv-rows { grid-template-columns: minmax(7rem, 11rem) 1fr minmax(9rem, auto); }
+  #pipe-stg .pv-bar { height: 1.25rem; }
+  #pipe-stg .pv-num small { margin-left: .35rem; }
 </style>
 <script>
 (() => {
@@ -2928,6 +2937,7 @@
     '<div class="mrr-tbox" style="margin-top:.4rem"><table class="mrr-tbl" id="eng-table"><thead><tr><th>#</th><th>Company</th><th>Category</th><th>Stage</th><th class="num">Meetings held</th><th>First meeting</th><th>Status</th><th>Closure %</th><th class="num">Potential ARR</th><th>Owner</th></tr></thead><tbody></tbody></table></div>' +
     '<div class="pv-tip" id="pv-tip"></div>';
   head.after(box);
+  box.querySelector('.pv-legend').before(Object.assign(document.createElement('article'), { className: 'pv-card', id: 'pipe-stg', innerHTML: '<h3>Potential ARR by deal stage</h3><p class="sub">Total first, then each stage from the Status column of the pipeline sheet. Click a stage to see its companies below.</p><div id="pv-stg"></div>' }));
   const ST = ['Active conversation', 'Reachout done', 'Scheduled for M2'];
   const COL = { 'Active conversation': 'var(--pv-c)', 'Reachout done': 'var(--pv-r)', 'Scheduled for M2': 'var(--pv-m)' };
   const KEY = { 'Active conversation': 'c', 'Reachout done': 'r', 'Scheduled for M2': 'm' };
@@ -2944,6 +2954,7 @@
       return { ...r, eng: e === 'Active conversation' || e === 'Reachout done' ? e : 'Scheduled for M2', cat: String(r.partner_type || '').trim() || 'Not set',
         owner: String(r.closure_poc || '').split(/[,/&]/)[0].trim() || 'Not set',
         conf: /closed|signed/i.test(st) || /^\s*100/.test(cl) ? 'Closed / 100%' : /80\s*-\s*100|>\s*80/.test(cl) ? '80–100%' : /50\s*-\s*80/.test(cl) ? '50–80%' : /<\s*50|0\s*-\s*50|30\s*-\s*50/.test(cl) ? 'Under 50%' : 'Not set',
+        stg: /signed|closed/i.test(st) ? 'Signed' : /agreement/i.test(st) ? 'Agreement' : /review|test/i.test(st) ? 'Testing' : /intro/i.test(st) ? 'Intro call' : /dormant/i.test(st) ? 'Dormant' : /drop|hold|not interested/i.test(st) ? 'Dropped / hold' : /reach/i.test(st) ? 'Reachout done' : 'Not set',
         met: Number(r.meetings_held) > 0, nego: /agreement|commercial|negotiat/i.test(st), signed: /signed|closed/i.test(st) };
     });
   }
@@ -2966,6 +2977,7 @@
     if (kind === 'cat') return r.cat === name;
     if (kind === 'own') return r.owner === name;
     if (kind === 'conf') return r.conf === name;
+    if (kind === 'stg') return r.stg === name;
     if (kind === 'fun') return ({ all: true, comm: r.eng !== 'Scheduled for M2' || r.met, met: r.met, nego: r.nego || r.signed, signed: r.signed })[name];
     return true;
   }
@@ -3002,6 +3014,18 @@
     document.getElementById('pv-conf').innerHTML = cg.map(([c, a, b, k, uns, m]) => '<div class="pv-lab" data-p="conf|' + esc(c) + '|">' + esc(c) + '</div><div class="pv-bar">' +
       segA(c, ST[0], a, 'active conversations') + segA(c, ST[1], b, 'reachouts') + segA(c, ST[2], m, 'scheduled for M2') +
       '</div><div class="pv-num"><b>' + usd(a + b + m) + '</b> · ' + k + ' cos' + (uns ? ', ' + uns + ' not sized' : '') + '</div>').join('');
+    const SG = ['Signed', 'Agreement', 'Testing', 'Intro call', 'Reachout done', 'Not set', 'Dormant', 'Dropped / hold'];
+    const SC = { Signed: '#1f8a4c', Agreement: 'var(--pv-c)', Testing: 'var(--pv-c)', 'Intro call': 'var(--pv-c)', 'Reachout done': 'var(--pv-r)', 'Not set': 'var(--pv-r)', Dormant: 'var(--pv-m)', 'Dropped / hold': 'var(--pv-m)' };
+    const sg = SG.map((s) => { const rs = all.filter((r) => r.stg === s); return [s, rs.reduce((t, r) => t + (r.potential_arr || 0), 0), rs.length, rs.filter((r) => !r.potential_arr).length]; }).filter((x) => x[2] > 0);
+    const smax = Math.max(1, ...sg.map((x) => x[1]));
+    const tipS = (s, v, k) => esc(s) + ': ' + usd(v) + ' potential ARR, ' + k + ' companies (' + (totArr ? Math.round(v / totArr * 100) : 0) + '% of total)';
+    document.getElementById('pv-stg').innerHTML =
+      '<div class="pv-total"><div class="tl" data-p="kpi||">Total pipeline<br><small style="font-weight:400;color:var(--color-fg-muted,#666)">' + n + ' companies</small></div><div class="pv-bar">' +
+      sg.filter((x) => x[1]).map(([s, v, k]) => '<span data-p="stg|' + esc(s) + '|" data-t="' + tipS(s, v, k) + '" style="width:' + (v / Math.max(1, totArr) * 100) + '%;background:' + SC[s] + '"></span>').join('') +
+      '</div><div class="tv">' + usd(totArr) + '</div></div>' +
+      '<div class="pv-rows">' + sg.map(([s, v, k, uns]) => '<div class="pv-lab" data-p="stg|' + esc(s) + '|">' + esc(s) + '</div><div class="pv-bar">' +
+        (v ? '<span data-p="stg|' + esc(s) + '|" data-t="' + tipS(s, v, k) + '" style="width:' + (v / smax * 100) + '%;background:' + SC[s] + '"></span>' : '') +
+        '</div><div class="pv-num"><b>' + usd(v) + '</b><small>' + (totArr ? Math.round(v / totArr * 100) : 0) + '%</small> · ' + k + ' cos' + (uns ? ', ' + uns + ' not sized' : '') + '</div>').join('') + '</div>';
     box.querySelectorAll('[data-p]').forEach((el) => {
       const p = el.dataset.p.split('|'); const v = p[0] === 'kpi' ? (p[2] ? ['kpi', '', p[2]] : null) : [p[0], p[1], p[2] || ''];
       el.classList.toggle('on', JSON.stringify(v) === JSON.stringify(pick));
