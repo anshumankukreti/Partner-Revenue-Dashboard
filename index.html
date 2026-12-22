@@ -194,7 +194,7 @@
   <header class="mrr-head" id="summary">
     <h1>Partnership Revenue Dashboard</h1>
     <p>December is projected at <b class="dash-skeleton" data-source="mrr_summary" data-field="oct_run_rate_arr" data-row="0">—</b> ARR (<b class="dash-skeleton" data-source="mrr_summary" data-field="oct_predicted" data-row="0">—</b> MRR), <b class="dash-skeleton" data-source="mrr_summary" data-field="arr_impact" data-row="0">—</b> ARR on November: <b class="dash-skeleton" data-source="mrr_summary" data-field="exp_arr" data-row="0">—</b> from expansion, <b class="dash-skeleton" data-source="mrr_summary" data-field="newob_arr" data-row="0">—</b> from new onboardings, <b class="dash-skeleton" data-source="mrr_summary" data-field="neg_arr" data-row="0">—</b> from churn and contraction.</p>
-    <p class="mrr-note">Sources: Finance Master Sheet (Sep–Oct) · Partner Repository (Nov closed, Dec plan, New OB) · Build Dec 12, 2026 (v42)</p>
+    <p class="mrr-note">Sources: Finance Master Sheet (Sep–Oct) · Partner Repository (Nov closed, Dec plan, New OB) · Build Dec 12, 2026 (v43)</p>
   </header>
 
   <section class="mrr-grid5" id="kpis">
@@ -616,7 +616,7 @@
       const fin = new Map();
       finance_larr.forEach((f) => targets(f).forEach(([p, w]) => {
         const o = fin.get(p) || { base6_mrr: 0, jul_mrr: 0, aug_mrr: 0, sep_mrr: 0, names: [], shared: false, base6_label: f.lab_m5 };
-        o.base6_mrr += f.m5 * w; o.jul_mrr += f.m2 * w; o.aug_mrr += f.m1 * w; o.sep_mrr += f.m0 * w;
+        o.base6_mrr += f.m5 * w; o.pre_mrr = (o.pre_mrr || 0) + (f.m3 || 0) * w; o.jul_mrr += f.m2 * w; o.aug_mrr += f.m1 * w; o.sep_mrr += f.m0 * w;
         if (!o.names.includes(f.customer)) o.names.push(f.customer);
         if (w < 1) o.shared = true;
         o.finance_status = o.finance_status || f.finance_status; o.finance_remark = o.finance_remark || f.finance_remark;
@@ -630,7 +630,7 @@
         const hasPlan = r.oct_predicted != null && (Math.abs(r.oct_predicted || 0) >= 0.5 || Math.abs(r.sep_mrr || 0) >= 0.5);
         const decPlan = (finNov) => (hasPlan ? Math.max(0, r.oct_predicted || 0) : finNov);
         const base = { partner: r.partner, region: r.region, product: r.product || '', new_ob: !!r.new_ob, plan_step: ondStep, exp_opp_mrr: r.exp_opp_mrr || 0, closure: r.closure || 'No call', dec_closure: r.dec_closure || 'No call' };
-        if (f) return { ...base, base6_mrr: f.base6_mrr, base6_label: (f.base6_label || '').replace(/'\d\d$/, ''), jul_mrr: f.jul_mrr, aug_mrr: f.aug_mrr, sep_mrr: f.sep_mrr || 0, oct_predicted: Math.max(0, r.oct_predicted || 0), dec_basis: 'KAM plan', finance_nov_mrr: f.sep_mrr, ond_nov_mrr: r.sep_mrr || 0, nov_mismatch: false, revenue_source: 'Finance', finance_customer: f.names.join(', '), shared: f.shared, finance_status: f.finance_status || '', finance_remark: f.finance_remark || '', dec_forecast: null };
+        if (f) return { ...base, base6_mrr: f.base6_mrr, pre_mrr: f.pre_mrr, base6_label: (f.base6_label || '').replace(/'\d\d$/, ''), jul_mrr: f.jul_mrr, aug_mrr: f.aug_mrr, sep_mrr: f.sep_mrr || 0, oct_predicted: Math.max(0, r.oct_predicted || 0), dec_basis: 'KAM plan', finance_nov_mrr: f.sep_mrr, ond_nov_mrr: r.sep_mrr || 0, nov_mismatch: false, revenue_source: 'Finance', finance_customer: f.names.join(', '), shared: f.shared, finance_status: f.finance_status || '', finance_remark: f.finance_remark || '', dec_forecast: null };
         return { ...base, base6_mrr: r.jul_raw != null ? r.jul_raw : (r.jul_mrr || 0), base6_label: r.jul_raw != null ? 'Jul' : 'Sep', jul_mrr: r.jul_mrr || 0, aug_mrr: r.aug_mrr || 0, sep_mrr: r.sep_mrr || 0, oct_predicted: r.oct_predicted || 0, revenue_source: 'OND draft', finance_customer: '', shared: false, finance_status: '', finance_remark: '', dec_forecast: null };
       }).map(phaseChurn);
     },
@@ -2727,6 +2727,7 @@
     const out = rows.filter((o) => [o.dec, o.jan, o.feb, o.mar].some((x) => Math.abs(x) >= 0.5)); out.unsized = rows.filter((r) => r.unsized).length; return out;
   }
 
+  window.jfmBuild = build;
   const val = (r) => {
     if (!pick || (pick.m == null && !pick.comp)) return r.add;
     const ms = pick.m == null ? [0, 1, 2] : [pick.m];
@@ -3032,7 +3033,7 @@
       el.onclick = (e) => { e.stopPropagation(); pick = v; draw(); document.getElementById('eng-table').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); };
       if (el.dataset.t) { el.onmousemove = (e) => { const t = tip(); t.textContent = el.dataset.t; t.style.display = 'block'; t.style.left = (e.clientX + 12) + 'px'; t.style.top = (e.clientY + 12) + 'px'; }; el.onmouseleave = () => { tip().style.display = 'none'; }; }
     });
-    document.getElementById('pv-label').textContent = label(); document.getElementById('pv-clear').hidden = !pick;
+    box.classList.toggle('picked', !!pick); document.getElementById('pv-label').textContent = label(); document.getElementById('pv-clear').hidden = !pick;
     const show = all.filter(matches).sort((a, b) => ST.indexOf(a.eng) - ST.indexOf(b.eng) || (Number(b.meetings_held) || 0) - (Number(a.meetings_held) || 0) || (b.potential_arr || 0) - (a.potential_arr || 0));
     tb.replaceChildren();
     show.forEach((r, i) => {
@@ -3048,5 +3049,257 @@
   draw();
 })();
 </script>
+<style>
+  #viz { --vz-hero: #0f1d2a; --vz-hero2: #9fb1c1; --vz-exp: #1e7b3c; --vz-nob: #8fd19e; --vz-neg: #d93636; --vz-net: #b8a4ec; --vz-line: #e3e7ec; --vz-ink2: #5a6875; margin: 0 0 1.4rem; }
+  .mrr:not(.viz-detail):not(.jfm-mode) > #kpis, .mrr:not(.viz-detail):not(.jfm-mode) > #charts, .mrr:not(.viz-detail):not(.jfm-mode) > #movement,
+  .mrr:not(.viz-detail):not(.jfm-mode) > #actions, .mrr:not(.viz-detail):not(.jfm-mode) > #actionable, .mrr:not(.viz-detail):not(.jfm-mode) > #charts-nov,
+  .mrr:not(.viz-detail):not(.jfm-mode) > #partners, .mrr:not(.viz-detail):not(.jfm-mode) > #connect, .mrr:not(.viz-detail):not(.jfm-mode) > #summary > p { display: none; }
+  #viz .vz-hero { background: var(--vz-hero); color: #fff; border-radius: 14px; padding: 20px 22px 8px; }
+  #viz .vz-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  #viz .vz-top b { font-size: 15px; font-weight: 600; }
+  #viz .vz-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+  #viz .vz-btns button, #viz .vz-btns a { font: inherit; font-size: 13px; color: var(--vz-hero2); background: transparent; border: 1px solid #2c3f52; border-radius: 999px; padding: 4px 12px; cursor: pointer; text-decoration: none; }
+  #viz .vz-btns button:hover, #viz .vz-btns a:hover { color: #fff; border-color: #4b6378; }
+  #viz .vz-big { display: flex; gap: 10px 36px; align-items: flex-end; flex-wrap: wrap; margin: 16px 0 6px; }
+  #viz .vz-big .l { color: var(--vz-hero2); font-size: 13px; margin-bottom: 4px; }
+  #viz .vz-big .n { font-size: clamp(38px, 6vw, 68px); font-weight: 700; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  #viz .vz-big .c { color: var(--vz-hero2); font-size: 14px; max-width: 52ch; padding-bottom: 6px; }
+  #viz .vz-big .c b { color: #fff; font-weight: 600; }
+  #viz svg { display: block; width: 100%; overflow: visible; }
+  #viz svg text { font-family: inherit; }
+  #viz .vz-col { cursor: pointer; }
+  #viz .vz-card { background: var(--color-panel, #fff); border: 1px solid var(--vz-line); border-radius: 14px; padding: 16px 18px; margin-top: 14px; }
+  #viz .vz-card h3 { margin: 0; font-size: 17px; font-weight: 600; }
+  #viz .vz-card .sub { margin: 2px 0 10px; color: var(--vz-ink2); font-size: 13px; }
+  #viz .vz-legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--vz-ink2); margin: 4px 0 6px; }
+  #viz .vz-legend span { display: inline-flex; align-items: center; gap: 6px; }
+  #viz .vz-legend i { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+  #viz .vz-vals { display: grid; grid-template-columns: repeat(7, 1fr); font-size: 12px; font-variant-numeric: tabular-nums; }
+  #viz .vz-vals > div { padding: 6px 4px; border-radius: 8px; text-align: center; cursor: pointer; }
+  #viz .vz-vals > div.on { background: color-mix(in srgb, var(--vz-net) 18%, transparent); }
+  #viz .vz-vals .r { display: flex; justify-content: space-between; gap: 6px; padding: 1px 2px; border-radius: 4px; }
+  #viz .vz-vals .r:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
+  #viz .vz-vals .r span { color: var(--vz-ink2); white-space: nowrap; }
+  #viz .vz-vals .m { font-weight: 600; margin-bottom: 3px; }
+  #viz .vz-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr)); gap: 14px; }
+  #viz .vz-grid .vz-card { margin-top: 14px; }
+  #viz .vz-rows { display: grid; grid-template-columns: minmax(8rem, 12rem) 1fr auto; gap: 6px 10px; align-items: center; font-size: 13px; }
+  #viz .vz-rows .lab { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+  #viz .vz-rows .bar { position: relative; height: 16px; cursor: pointer; }
+  #viz .vz-rows .bar span { position: absolute; top: 0; height: 100%; border-radius: 4px; }
+  #viz .vz-rows .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  #viz .vz-q { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  #viz .vz-q article { border: 1px solid var(--vz-line); border-radius: 12px; padding: 12px 14px; cursor: pointer; }
+  #viz .vz-q article:hover { border-color: var(--vz-net); }
+  #viz .vz-q .t { font-size: 13px; color: var(--vz-ink2); }
+  #viz .vz-q .v { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; margin: 2px 0 8px; }
+  #viz .vz-q .r { display: flex; justify-content: space-between; font-size: 13px; padding: 2px 4px; border-radius: 4px; }
+  #viz .vz-q .r:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
+  #viz .vz-q .r i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; margin-right: 6px; }
+  #vz-drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(560px, 100vw); background: var(--color-panel, #fff); color: var(--color-fg, #14202b); box-shadow: -12px 0 32px rgba(0,0,0,.18); z-index: 60; transform: translateX(105%); transition: transform .2s ease; display: flex; flex-direction: column; }
+  #vz-drawer.open { transform: none; }
+  #vz-drawer header { padding: 16px 18px 10px; border-bottom: 1px solid #e3e7ec; }
+  #vz-drawer header h4 { margin: 0; font-size: 17px; }
+  #vz-drawer header p { margin: 4px 0 0; font-size: 13px; color: #5a6875; }
+  #vz-drawer header button { position: absolute; top: 12px; right: 12px; font: inherit; border: 0; background: transparent; font-size: 22px; cursor: pointer; color: inherit; }
+  #vz-drawer .body { overflow: auto; padding: 6px 18px 18px; }
+  #vz-drawer table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  #vz-drawer th, #vz-drawer td { text-align: left; padding: 7px 6px; border-bottom: 1px solid #eef1f4; vertical-align: top; }
+  #vz-drawer th { font-weight: 600; color: #5a6875; position: sticky; top: 0; background: var(--color-panel, #fff); }
+  #vz-drawer td.n, #vz-drawer th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  #vz-drawer td small { color: #5a6875; display: block; }
+  #vz-drawer tr.pc { cursor: pointer; }
+  #vz-drawer tr.pc:hover td { background: #f5f7fa; }
+  #pipe-eng:not(.picked) .pv-listhead, #pipe-eng:not(.picked) .pv-listhead + .mrr-tbox { display: none; }
+  @media (max-width: 760px) { #viz .vz-vals { font-size: 10px; } #viz .vz-q { grid-template-columns: 1fr; } }
+</style>
+<script>
+(() => {
+  const root = document.querySelector('.mrr'); const sum = document.getElementById('summary');
+  if (!root || !sum || document.getElementById('viz')) return;
+  const viz = document.createElement('div'); viz.id = 'viz';
+  viz.innerHTML =
+    '<div class="vz-hero"><div class="vz-top"><b>Monthly ARR · actual, projected and plan</b><div class="vz-btns"><a href="#jan-mar">Jan–Mar plan in detail</a><button type="button" id="vz-detail">Show detailed tables</button><a href="classic.html">Classic dashboard</a></div></div>' +
+    '<div class="vz-big"><div><div class="l" id="vz-l"></div><div class="n" id="vz-n">…</div></div><div class="c" id="vz-c">Loading the live sheets</div></div>' +
+    '<div id="vz-line"></div></div>' +
+    '<div class="vz-card"><h3 id="vz-bh">ARR movement by month</h3><p class="sub">Every month split into expansion, new OB, churn or contraction, and net. Click a bar or a number to see the partners behind it.</p>' +
+    '<div class="vz-legend"><span><i style="background:var(--vz-exp)"></i>Expansion</span><span><i style="background:var(--vz-nob)"></i>New OB</span><span><i style="background:var(--vz-neg)"></i>Churn / contraction</span><span><i style="background:var(--vz-net)"></i>Net</span></div>' +
+    '<div id="vz-bars"></div><div class="vz-vals" id="vz-vals"></div></div>' +
+    '<div class="vz-card"><h3>Last 3 months: January to March plan</h3><p class="sub" id="vz-qsub">Net ARR add paced $400K → $525K → $650K. Click a month or a line for the partners in it.</p><div class="vz-q" id="vz-q"></div></div>' +
+    '<div class="vz-grid"><div class="vz-card"><h3 id="vz-mh">Largest partner moves</h3><p class="sub">ARR change on the month before. Click a bar for the partner’s month-by-month story.</p><div class="vz-rows" id="vz-moves"></div></div>' +
+    '<div class="vz-card"><h3 id="vz-th">Where the ARR sits</h3><p class="sub">Largest partners by ARR in the selected month. Click a bar for the story.</p><div class="vz-rows" id="vz-top"></div></div></div>';
+  const nav = sum.querySelector('nav'); (nav || sum.querySelector('h1')).after(viz);
+  const dr = document.createElement('aside'); dr.id = 'vz-drawer'; dr.setAttribute('aria-hidden', 'true');
+  dr.innerHTML = '<header><h4 id="vz-dt"></h4><p id="vz-ds"></p><button type="button" aria-label="Close">×</button></header><div class="body" id="vz-db"></div>';
+  document.body.append(dr);
+  const closeDr = () => { dr.classList.remove('open'); dr.setAttribute('aria-hidden', 'true'); };
+  dr.querySelector('header button').onclick = closeDr;
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDr(); });
+  document.getElementById('vz-detail').onclick = (e) => { const on = root.classList.toggle('viz-detail'); e.target.textContent = on ? 'Hide detailed tables' : 'Show detailed tables'; };
+
+  const K = (n) => { const a = Math.abs(n); return a >= 1e6 ? '$' + (a / 1e6).toFixed(2) + 'M' : a >= 1e3 ? '$' + Math.round(a / 1e3) + 'K' : '$' + Math.round(a); };
+  const S = (n) => (Math.abs(n) < 0.5 ? '$0' : (n > 0 ? '+' : '−') + K(n));
+  const full = (n) => '$' + Math.round(n).toLocaleString('en-US');
+  const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  const CM = { exp: 'var(--vz-exp)', nob: 'var(--vz-nob)', neg: 'var(--vz-neg)', net: 'var(--vz-net)' };
+  const CN = { exp: 'Expansion', nob: 'New OB', neg: 'Churn / contraction', net: 'Net' };
+  let sel = 3, D = null;
+
+  function data() {
+    const fr = dash.data('fin_rev'); if (fr.status !== 'ok') return null;
+    const MON = [
+      { m: 'Sep', k: 'jul_mrr', p: 'pre_mrr', kind: 'actual' }, { m: 'Oct', k: 'aug_mrr', p: 'jul_mrr', kind: 'actual' },
+      { m: 'Nov', k: 'sep_mrr', p: 'aug_mrr', kind: 'actual' }, { m: 'Dec', k: 'oct_predicted', p: 'sep_mrr', kind: 'projected' }];
+    const P = new Map();
+    const pp = (name) => { if (!P.has(name)) P.set(name, { partner: name, arr: Array(7).fill(0), d: Array(7).fill(0), how: Array(7).fill('') }); return P.get(name); };
+    const months = MON.map((mo, i) => {
+      const o = { m: mo.m, kind: mo.kind, arr: 0, exp: [], nob: [], neg: [] };
+      fr.data.forEach((r) => {
+        const cur = r[mo.k] || 0, prev = r[mo.p] != null ? (r[mo.p] || 0) : cur; o.arr += cur * 12;
+        const x = pp(r.partner); x.arr[i] = cur * 12; x.d[i] = (cur - prev) * 12;
+        const d = (cur - prev) * 12; if (Math.abs(d) < 6) return;
+        const it = { partner: r.partner, v: d, note: d < 0 ? (cur < 0.5 ? 'Churned' : 'Contraction') : r.new_ob ? 'New OB' : prev < 0.5 ? 'Went live' : 'Expansion' };
+        (d < 0 ? o.neg : r.new_ob ? o.nob : o.exp).push(it); x.how[i] = it.note;
+      });
+      return o;
+    });
+    const jb = typeof window.jfmBuild === 'function' ? window.jfmBuild() : null;
+    ['jan', 'feb', 'mar'].forEach((mk, j) => {
+      const i = 4 + j, o = { m: ['Jan', 'Feb', 'Mar'][j], kind: 'plan', arr: 0, exp: [], nob: [], neg: [] };
+      (jb || []).forEach((r) => {
+        const x = pp(r.partner); const cur = (r[mk] || 0) * 12; o.arr += cur; x.arr[i] = cur;
+        if (!P.get(r.partner).arr[3] && r.dec) x.arr[3] = r.dec * 12;
+        const inc = r.inc[j], e = (inc.live + inc.ups) * 12, n = inc.nob * 12, g = inc.neg * 12; x.d[i] = e + n + g;
+        if (e >= 6) o.exp.push({ partner: r.partner, v: e, note: r.basis || '' });
+        if (n >= 6) o.nob.push({ partner: r.partner, v: n, note: r.basis || '' });
+        if (g <= -6) o.neg.push({ partner: r.partner, v: g, note: r.basis || '' });
+        x.how[i] = r.kind || '';
+      });
+      months.push(o);
+    });
+    months.forEach((o, i) => {
+      ['exp', 'nob', 'neg'].forEach((c) => { o[c].sort((a, b) => Math.abs(b.v) - Math.abs(a.v)); o[c + 'T'] = o[c].reduce((t, x) => t + x.v, 0); });
+      o.netT = o.expT + o.nobT + o.negT; o.chg = i ? o.arr - months[i - 1].arr : o.netT;
+    });
+    return { months, P, plan: !!jb };
+  }
+
+  function openList(title, sub, rows, cols) {
+    document.getElementById('vz-dt').textContent = title; document.getElementById('vz-ds').textContent = sub;
+    const b = document.getElementById('vz-db');
+    b.innerHTML = '<table><thead><tr><th>#</th>' + cols.map((c) => '<th' + (c.n ? ' class="n"' : '') + '>' + c.h + '</th>').join('') + '</tr></thead><tbody>' +
+      (rows.length ? rows.map((r, i) => '<tr class="' + (r.partner ? 'pc' : '') + '" data-p="' + esc(r.partner || '') + '"><td>' + (i + 1) + '</td>' + cols.map((c) => '<td' + (c.n ? ' class="n"' : '') + '>' + c.f(r) + '</td>').join('') + '</tr>').join('') : '<tr><td colspan="9">Nothing in this view.</td></tr>') + '</tbody></table>';
+    b.querySelectorAll('tr.pc').forEach((tr) => { tr.onclick = () => story(tr.dataset.p); });
+    dr.classList.add('open'); dr.setAttribute('aria-hidden', 'false');
+  }
+  function comp(i, c) {
+    const o = D.months[i]; const lab = o.m + (o.kind === 'plan' ? ' (plan)' : o.kind === 'projected' ? ' (projected)' : '');
+    let rows = c === 'net' ? ['exp', 'nob', 'neg'].flatMap((k) => o[k].map((x) => ({ ...x, c: k }))) : o[c].map((x) => ({ ...x, c }));
+    if (c === 'net') { const by = new Map(); rows.forEach((x) => { const y = by.get(x.partner) || { partner: x.partner, v: 0, note: [] }; y.v += x.v; y.note.push(CN[x.c]); by.set(x.partner, y); }); rows = [...by.values()].map((y) => ({ ...y, note: y.note.join(' + ') })).sort((a, b) => Math.abs(b.v) - Math.abs(a.v)); }
+    const tot = c === 'net' ? o.netT : o[c + 'T'];
+    openList(CN[c] + ' · ' + lab, S(tot) + ' ARR across ' + rows.length + ' partners. Click a partner for the month-by-month story.', rows,
+      [{ h: 'Partner', f: (r) => esc(r.partner) + (r.note ? '<small>' + esc(r.note) + '</small>' : '') }, { h: 'ARR change', n: 1, f: (r) => S(r.v) }]);
+  }
+  function monthList(i) {
+    const o = D.months[i]; const rows = [...D.P.values()].filter((x) => x.arr[i] >= 1).sort((a, b) => b.arr[i] - a.arr[i]);
+    openList(o.m + ' ARR' + (o.kind === 'plan' ? ' (plan)' : o.kind === 'projected' ? ' (projected)' : ''), full(o.arr) + ' ARR across ' + rows.length + ' partners. Click a partner for the story.', rows,
+      [{ h: 'Partner', f: (r) => esc(r.partner) + (r.how[i] ? '<small>' + esc(r.how[i]) + '</small>' : '') }, { h: 'ARR', n: 1, f: (r) => K(r.arr[i]) }, { h: 'Change', n: 1, f: (r) => (i ? S(r.d[i]) : '—') }]);
+  }
+  function story(name) {
+    const x = D.P.get(name); if (!x) return;
+    const rows = D.months.map((o, i) => ({ m: o.m + (o.kind === 'plan' ? ' plan' : o.kind === 'projected' ? ' proj.' : ''), a: x.arr[i], d: x.d[i], h: x.how[i] }));
+    openList(name, 'ARR by month, with the change on the month before. Sep–Nov from finance, Dec from the KAM plan, Jan–Mar from the plan.', rows,
+      [{ h: 'Month', f: (r) => esc(r.m) + (r.h ? '<small>' + esc(r.h) + '</small>' : '') }, { h: 'ARR', n: 1, f: (r) => full(r.a) }, { h: 'Change', n: 1, f: (r) => S(r.d) }]);
+  }
+
+  function hero() {
+    const ms = D.months, o = ms[sel], el = document.getElementById('vz-line'), W = Math.max(320, el.clientWidth), H = 210, n = ms.length, cw = W / n;
+    document.getElementById('vz-l').textContent = o.m + ' ARR, ' + (o.kind === 'plan' ? 'plan' : o.kind === 'projected' ? 'projected' : 'closed');
+    document.getElementById('vz-n').textContent = full(o.arr);
+    document.getElementById('vz-c').innerHTML = 'MRR <b>' + full(o.arr / 12) + '</b><br><b>' + S(o.chg) + '</b> on ' + (sel ? ms[sel - 1].m : 'August') + '. Click any month to move the page to it; click the big number for its partners.';
+    const max = Math.max(...ms.map((m) => m.arr)), min = Math.min(...ms.map((m) => m.arr)) * 0.85;
+    const y = (v) => 40 + (1 - (v - min) / (max - min || 1)) * (H - 80), x = (i) => (i + 0.5) * cw;
+    const pts = ms.map((m, i) => [x(i), y(m.arr)]);
+    const path = (a) => a.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join('');
+    const act = pts.slice(0, 3), fut = pts.slice(2);
+    let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" height="' + H + '"><defs><linearGradient id="vzg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#257de0" stop-opacity=".45"/><stop offset="1" stop-color="#257de0" stop-opacity=".05"/></linearGradient></defs>' +
+      '<rect class="vz-sel" x="' + (sel * cw + cw * 0.12) + '" y="4" width="' + cw * 0.76 + '" height="' + (H - 4) + '" rx="10" fill="#ffffff" fill-opacity=".07"/>' +
+      '<path d="' + path(pts) + 'L' + x(n - 1) + ',' + (H - 26) + 'L' + x(0) + ',' + (H - 26) + 'Z" fill="url(#vzg)"/>' +
+      '<path d="' + path(act) + '" fill="none" stroke="#3b8ff0" stroke-width="2.5"/><path d="' + path(fut) + '" fill="none" stroke="#3b8ff0" stroke-width="2.5" stroke-dasharray="6 5"/>';
+    ms.forEach((m, i) => {
+      const [px, py] = pts[i], on = i === sel;
+      s += '<circle cx="' + px + '" cy="' + py + '" r="' + (on ? 7 : 5) + '" fill="' + (i < 3 ? '#3b8ff0' : on ? '#fff' : 'var(--vz-hero)') + '" stroke="' + (on ? '#fff' : '#3b8ff0') + '" stroke-width="2.5"/>' +
+        '<text x="' + px + '" y="' + (py - 14) + '" text-anchor="middle" fill="#fff" font-size="13" font-weight="600">' + K(m.arr) + '</text>' +
+        '<text x="' + px + '" y="' + (H - 6) + '" text-anchor="middle" fill="' + (on ? '#fff' : 'var(--vz-hero2)') + '" font-size="12.5">' + m.m + (m.kind === 'plan' ? ' plan' : m.kind === 'projected' ? ' proj.' : '') + '</text>' +
+        '<rect class="vz-col" data-i="' + i + '" x="' + i * cw + '" y="0" width="' + cw + '" height="' + H + '" fill="transparent"><title>' + m.m + ': ' + full(m.arr) + ' ARR</title></rect>';
+    });
+    el.innerHTML = s + '</svg>';
+    el.querySelectorAll('.vz-col').forEach((r) => { r.onclick = () => { sel = +r.dataset.i; drawAll(); }; });
+    document.getElementById('vz-n').style.cursor = 'pointer'; document.getElementById('vz-n').onclick = () => monthList(sel);
+  }
+
+  function bars() {
+    const ms = D.months, el = document.getElementById('vz-bars'), W = Math.max(320, el.clientWidth), H = 220, n = ms.length, cw = W / n;
+    const vals = ms.flatMap((m) => [m.expT, m.nobT, m.negT, m.netT]);
+    const hi = Math.max(1, ...vals), lo = Math.min(0, ...vals), y = (v) => 18 + (hi - v) / (hi - lo) * (H - 36), z = y(0);
+    const C = ['exp', 'nob', 'neg', 'net'], bw = Math.min(26, cw * 0.17), gap = 4;
+    let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" height="' + H + '"><rect x="' + (sel * cw + 4) + '" y="0" width="' + (cw - 8) + '" height="' + H + '" rx="10" fill="var(--vz-net)" fill-opacity=".14"/>' +
+      '<line x1="0" x2="' + W + '" y1="' + z + '" y2="' + z + '" stroke="#c9d1d9"/>';
+    ms.forEach((m, i) => {
+      const x0 = i * cw + cw / 2 - (4 * bw + 3 * gap) / 2;
+      C.forEach((c, k) => {
+        const v = c === 'net' ? m.netT : m[c + 'T'], yy = Math.min(y(v), z), h = Math.max(1.5, Math.abs(y(v) - z));
+        s += '<rect data-i="' + i + '" data-c="' + c + '" x="' + (x0 + k * (bw + gap)) + '" y="' + yy + '" width="' + bw + '" height="' + h + '" rx="3" fill="' + CM[c] + '" opacity="' + (i === sel ? 1 : 0.55) + '" style="cursor:pointer"><title>' + m.m + ' · ' + CN[c] + ': ' + S(v) + ' ARR</title></rect>';
+      });
+      if (i === sel) C.forEach((c, k) => { const v = c === 'net' ? m.netT : m[c + 'T']; s += '<text x="' + (x0 + k * (bw + gap) + bw / 2) + '" y="' + (v >= 0 ? y(v) - 5 : y(v) + 13) + '" text-anchor="middle" font-size="10.5" font-weight="600" fill="currentColor">' + K(v).replace('$', '') + '</text>'; });
+    });
+    el.innerHTML = s + '</svg>';
+    el.querySelectorAll('rect[data-c]').forEach((r) => { r.onclick = () => { sel = +r.dataset.i; drawAll(); comp(sel, r.dataset.c); }; });
+    document.getElementById('vz-bh').textContent = 'ARR movement by month · ' + ms[sel].m + ': ' + S(ms[sel].netT) + ' net';
+    const v = document.getElementById('vz-vals');
+    v.innerHTML = ms.map((m, i) => '<div class="' + (i === sel ? 'on' : '') + '" data-i="' + i + '"><div class="m">' + m.m + (m.kind === 'plan' ? ' plan' : m.kind === 'projected' ? ' proj.' : '') + '</div>' +
+      C.map((c) => { const t = c === 'net' ? m.netT : m[c + 'T']; return '<div class="r" data-c="' + c + '"><span>' + (c === 'neg' ? 'Churn' : c === 'nob' ? 'New OB' : CN[c]) + '</span><b style="color:' + (c === 'neg' && t < 0 ? 'var(--vz-neg)' : c === 'exp' ? 'var(--vz-exp)' : 'inherit') + '">' + S(t) + '</b></div>'; }).join('') + '</div>').join('');
+    v.querySelectorAll('.r').forEach((r) => { r.onclick = (e) => { e.stopPropagation(); sel = +r.parentElement.dataset.i; drawAll(); comp(sel, r.dataset.c); }; });
+    v.querySelectorAll(':scope > div').forEach((d) => { d.onclick = () => { sel = +d.dataset.i; drawAll(); }; });
+  }
+
+  function quarter() {
+    const q = document.getElementById('vz-q');
+    if (!D.plan) { q.innerHTML = '<p class="sub">The Jan–Mar plan has not loaded yet.</p>'; return; }
+    q.innerHTML = [4, 5, 6].map((i) => { const m = D.months[i];
+      return '<article data-i="' + i + '"><div class="t">' + ['January', 'February', 'March'][i - 4] + ' ARR (plan)</div><div class="v">' + K(m.arr) + '</div>' +
+        ['exp', 'nob', 'neg', 'net'].map((c) => '<div class="r" data-c="' + c + '"><span><i style="background:' + CM[c] + '"></i>' + CN[c] + '</span><b>' + S(c === 'net' ? m.netT : m[c + 'T']) + '</b></div>').join('') + '</article>'; }).join('');
+    q.querySelectorAll('article').forEach((a) => { a.onclick = () => { sel = +a.dataset.i; drawAll(); monthList(sel); }; });
+    q.querySelectorAll('.r').forEach((r) => { r.onclick = (e) => { e.stopPropagation(); sel = +r.closest('article').dataset.i; drawAll(); comp(sel, r.dataset.c); }; });
+  }
+
+  function hbars(el, items, colorOf, fmt, diverge) {
+    const max = Math.max(1, ...items.map((x) => Math.abs(x.v)));
+    el.innerHTML = items.map((x, i) => {
+      const w = Math.abs(x.v) / max * (diverge ? 50 : 100), left = diverge ? (x.v >= 0 ? 50 : 50 - w) : 0;
+      return '<div class="lab" data-p="' + esc(x.partner) + '" title="' + esc(x.partner) + '">' + (i + 1) + '. ' + esc(x.partner) + '</div><div class="bar" data-p="' + esc(x.partner) + '">' +
+        (diverge ? '<span style="left:50%;width:1px;background:#c9d1d9"></span>' : '') + '<span style="left:' + left + '%;width:' + Math.max(0.6, w) + '%;background:' + colorOf(x) + '"></span></div><div class="num"><b>' + fmt(x.v) + '</b></div>';
+    }).join('') || '<p class="sub">No partner moves in this month.</p>';
+    el.querySelectorAll('[data-p]').forEach((d) => { d.onclick = () => story(d.dataset.p); });
+  }
+  function side() {
+    const m = D.months[sel], i = sel;
+    const moves = ['exp', 'nob', 'neg'].flatMap((c) => m[c].map((x) => ({ ...x, c }))).sort((a, b) => Math.abs(b.v) - Math.abs(a.v)).slice(0, 12).sort((a, b) => b.v - a.v);
+    document.getElementById('vz-mh').textContent = 'Largest partner moves · ' + m.m + (m.kind === 'plan' ? ' plan' : '');
+    hbars(document.getElementById('vz-moves'), moves, (x) => CM[x.c], S, true);
+    const top = [...D.P.values()].filter((x) => x.arr[i] >= 1).sort((a, b) => b.arr[i] - a.arr[i]);
+    const t12 = top.slice(0, 12).map((x) => ({ partner: x.partner, v: x.arr[i] })), share = t12.slice(0, 5).reduce((t, x) => t + x.v, 0) / (m.arr || 1);
+    document.getElementById('vz-th').textContent = top.length + ' partners make up ' + m.m + ' ARR; the top five hold ' + Math.round(share * 100) + '%';
+    hbars(document.getElementById('vz-top'), t12, () => '#257de0', K, false);
+  }
+
+  function drawAll() { if (!D) return; hero(); bars(); quarter(); side(); }
+  function refresh() { const d = data(); if (d) { D = d; drawAll(); } }
+  dash.onData(refresh);
+  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(drawAll, 150); });
+  refresh();
+})();
+</script>
+
 </body>
 </html>
