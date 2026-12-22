@@ -194,7 +194,7 @@
   <header class="mrr-head" id="summary">
     <h1>Partnership Revenue Dashboard</h1>
     <p>December is projected at <b class="dash-skeleton" data-source="mrr_summary" data-field="oct_run_rate_arr" data-row="0">—</b> ARR (<b class="dash-skeleton" data-source="mrr_summary" data-field="oct_predicted" data-row="0">—</b> MRR), <b class="dash-skeleton" data-source="mrr_summary" data-field="arr_impact" data-row="0">—</b> ARR on November: <b class="dash-skeleton" data-source="mrr_summary" data-field="exp_arr" data-row="0">—</b> from expansion, <b class="dash-skeleton" data-source="mrr_summary" data-field="newob_arr" data-row="0">—</b> from new onboardings, <b class="dash-skeleton" data-source="mrr_summary" data-field="neg_arr" data-row="0">—</b> from churn and contraction.</p>
-    <p class="mrr-note">Sources: Finance Master Sheet (Sep–Oct) · Partner Repository (Nov closed, Dec plan, New OB) · Build Dec 12, 2026 (v38)</p>
+    <p class="mrr-note">Sources: Finance Master Sheet (Sep–Oct) · Partner Repository (Nov closed, Dec plan, New OB) · Build Dec 12, 2026 (v39)</p>
   </header>
 
   <section class="mrr-grid5" id="kpis">
@@ -2920,9 +2920,9 @@
   box.innerHTML = '<div class="pv-kpis" id="pv-kpis"></div>' +
     '<div class="pv-grid">' +
       '<article class="pv-card"><h3>Pipeline funnel</h3><p class="sub">How far each company on the pipeline sheet has gone. Meetings come from Arali and Google Calendar (a spyne.ai attendee in the meeting).</p><div class="pv-funnel" id="pv-funnel"></div></article>' +
-      '<article class="pv-card"><h3>Conversations by company category</h3><p class="sub">Companies per category, split by stage.</p><div class="pv-rows" id="pv-cat"></div></article>' +
       '<article class="pv-card"><h3>Potential ARR by closure confidence</h3><p class="sub">Active conversations and reachouts only, ARR as written on the sheet.</p><div class="pv-rows" id="pv-conf"></div></article>' +
       '<article class="pv-card"><h3>Conversations by owner</h3><p class="sub">Closure POC on the pipeline sheet.</p><div class="pv-rows" id="pv-own"></div></article>' +
+      '<article class="pv-card" style="grid-column:1/-1"><h3>Conversations by company category</h3><p class="sub">Companies per category, split by stage.</p><div class="pv-rows" id="pv-cat"></div></article>' +
     '</div>' +
     '<div class="pv-legend"><span><i class="sw" style="background:var(--pv-c)"></i>Active conversation: at least one meeting held (demo done, negotiation and later)</span><span><i class="sw" style="background:var(--pv-r)"></i>Reachout done: first call or demo pending, communication started</span><span><i class="sw" style="background:var(--pv-m)"></i>Scheduled for M2: dropped, on hold, dormant or signed, or no contact yet</span></div>' +
     '<div class="pv-listhead"><b id="pv-label">All companies</b><button type="button" id="pv-clear" hidden>Show all</button></div>' +
