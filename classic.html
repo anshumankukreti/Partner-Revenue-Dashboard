@@ -194,7 +194,7 @@
   <header class="mrr-head" id="summary">
     <h1>Partnership Revenue Dashboard</h1>
     <p>December is projected at <b class="dash-skeleton" data-source="mrr_summary" data-field="oct_run_rate_arr" data-row="0">—</b> ARR (<b class="dash-skeleton" data-source="mrr_summary" data-field="oct_predicted" data-row="0">—</b> MRR), <b class="dash-skeleton" data-source="mrr_summary" data-field="arr_impact" data-row="0">—</b> ARR on November: <b class="dash-skeleton" data-source="mrr_summary" data-field="exp_arr" data-row="0">—</b> from expansion, <b class="dash-skeleton" data-source="mrr_summary" data-field="newob_arr" data-row="0">—</b> from new onboardings, <b class="dash-skeleton" data-source="mrr_summary" data-field="neg_arr" data-row="0">—</b> from churn and contraction.</p>
-    <p class="mrr-note">Sources: Finance Master Sheet (Sep–Oct) · Partner Repository (Nov closed, Dec plan, New OB) · Build Dec 23, 2026 (v57)</p>
+    <p class="mrr-note">Sources: Finance Master Sheet (Sep–Oct) · Partner Repository (Nov closed, Dec plan, New OB) · Build Dec 23, 2026 (v58)</p>
   </header>
 
   <section class="mrr-grid5" id="kpis">
@@ -3252,15 +3252,17 @@ catch (e) { err = e.message; } draw(); }
 function idMap() { const m = new Map(), o = dash.data('ond_all'); (o.status === 'ok' ? o.data : []).forEach((r) => String(r.enterprise_ids || '').split(/[,\n]/).map((x) => x.trim().toLowerCase()).filter(Boolean).forEach((id) => { if (!m.has(id)) m.set(id, r.partner); })); return m; }
 function build() {
 const ih = D.inv[0] || [], c = (n) => ih.indexOf(n), ids = idMap(), rate = new Map([['USD', 1]]);
+const names = [...new Set(ids.values())], nz = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, ''), AL = { ekspero: '35 inch', adloid: 'Metadome', rawian: 'Autokuva', numerocinco: 'Carlens 360', thinkdirect: 'Think C', autoexport: 'Aecsolutions', getcar: 'Frontline Photography' };
+const who = (id, nm) => { if (ids.has(id)) return ids.get(id); const k = nz(nm); for (const a in AL) if (k.startsWith(a)) return AL[a]; const hit = k.length >= 5 && names.find((p) => nz(p).length >= 5 && (k.startsWith(nz(p).slice(0, 6)) || nz(p).startsWith(k.slice(0, 6)))); return hit || String(nm || '').trim(); };
 D.inv.slice(1).forEach((r) => { const cu = String(r[c('Currency')] || '').trim(); if (cu) rate.set(cu, num(r[c('USD rate')])); }); rate.set('Euro', rate.get('EUR') || 0);
 const P = new Map(), pp = (name) => { if (!P.has(name)) P.set(name, { name, inv: [], rec: [], b: BK.map(() => 0), out: 0 }); return P.get(name); };
 D.inv.slice(1).filter((r) => String(r[c('invoice_number')] || '').trim()).forEach((r) => {
-const id = String(r[c('EnterprisesID')] || '').trim().toLowerCase(), x = pp(ids.get(id) || String(r[c('Entity Name')]).trim()), usd = num(r[c('Balance Due USD')]), bi = Math.max(0, BK.indexOf(String(r[c('Bucket')]).trim()));
+const id = String(r[c('EnterprisesID')] || '').trim().toLowerCase(), x = pp(who(id, r[c('Entity Name')])), usd = num(r[c('Balance Due USD')]), bi = Math.max(0, BK.indexOf(String(r[c('Bucket')]).trim()));
 x.inv.push({ no: r[c('invoice_number')], prod: r[c('Product')], amt: num(r[c('Balance Due')]), cur: r[c('Invoice Currency')], usd, days: num(r[c('Overdue Days')]), bk: BK[bi], last: pd(r[c('Last Collection Date')]), spoc: r[c('SPOC')] });
 x.b[bi] += usd; x.out += usd; x.spoc = r[c('SPOC')]; });
 const rh = D.rec[0] || [], d = (n) => rh.indexOf(n);
 D.rec.slice(1).forEach((r) => { const id = String(r[d('EnterprisesID')] || '').trim().toLowerCase(), dt = pd(r[d('date')]); if (!id || !dt) return; const cu = String(r[d('currency_code')] || '').trim();
-pp(ids.get(id) || String(r[d('customer_name')]).trim()).rec.push({ dt, amt: num(r[d('amount')]), cur: cu, usd: num(r[d('amount')]) * (rate.get(cu) || 0), mode: r[d('payment_mode')] }); });
+pp(who(id, r[d('customer_name')])).rec.push({ dt, amt: num(r[d('amount')]), cur: cu, usd: num(r[d('amount')]) * (rate.get(cu) || 0), mode: r[d('payment_mode')] }); });
 P.forEach((x) => { x.rec.sort((a, b) => b.dt - a.dt); x.lastPay = x.rec[0]; });
 return P; }
 function draw() {
