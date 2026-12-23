@@ -194,7 +194,7 @@
   <header class="mrr-head" id="summary">
     <h1>Partnership Revenue Dashboard</h1>
     <p>December is projected at <b class="dash-skeleton" data-source="mrr_summary" data-field="oct_run_rate_arr" data-row="0">—</b> ARR (<b class="dash-skeleton" data-source="mrr_summary" data-field="oct_predicted" data-row="0">—</b> MRR), <b class="dash-skeleton" data-source="mrr_summary" data-field="arr_impact" data-row="0">—</b> ARR on November: <b class="dash-skeleton" data-source="mrr_summary" data-field="exp_arr" data-row="0">—</b> from expansion, <b class="dash-skeleton" data-source="mrr_summary" data-field="newob_arr" data-row="0">—</b> from new onboardings, <b class="dash-skeleton" data-source="mrr_summary" data-field="neg_arr" data-row="0">—</b> from churn and contraction.</p>
-    <p class="mrr-note">Sources: Finance Master Sheet (Sep–Oct) · Partner Repository (Nov closed, Dec plan, New OB) · Build Dec 23, 2026 (v52)</p>
+    <p class="mrr-note">Sources: Finance Master Sheet (Sep–Oct) · Partner Repository (Nov closed, Dec plan, New OB) · Build Dec 23, 2026 (v53)</p>
   </header>
 
   <section class="mrr-grid5" id="kpis">
@@ -2679,8 +2679,8 @@
       const o = { partner: r.partner, product: r.product, region: r.region, dec, sep, kam: od.kam || '', inc: M.map(zero) };
       if (r.new_ob) {
         const pot = Math.max(potByKey.get(key(r.partner)) || 0, dec); const f0 = pot ? Math.max(0.25, Math.round((dec / pot) * 4) / 4) : 1;
-        let prev = dec; M.forEach((m, i) => { const v = pot ? Math.min(1, f0 + 0.25 * (i + 1)) * pot : dec; o.inc[i].nob = v - prev; prev = v; });
-        Object.assign(o, { kind: 'New OB', basis: pot && f0 < 1 ? 'Ramp ' + Math.round(f0 * 100) + '% (Dec) → ' + Math.round(Math.min(1, f0 + 0.75) * 100) + '% (Mar) of ' + usd(pot * 12) + ' potential ARR' : 'At full potential ARR',
+        const won = dec >= 0.5; o.fixed = won; let prev = dec; M.forEach((m, i) => { const v = pot ? Math.min(1, f0 + 0.25 * (i + 1)) * pot : dec; o.inc[i][won ? 'live' : 'nob'] = v - prev; prev = v; });
+        Object.assign(o, { kind: won ? 'Existing' : 'New OB', basis: (won ? 'Won in Dec, joins OND from Jan · ' : '') + (pot && f0 < 1 ? 'Ramp ' + Math.round(f0 * 100) + '% (Dec) → ' + Math.round(Math.min(1, f0 + 0.75) * 100) + '% (Mar) of ' + usd(pot * 12) + ' potential ARR' : 'At full potential ARR'),
           confidence: r.dec_closure || '', signal: [hsFor(r.partner) && 'HubSpot ' + fmtDay(hsFor(r.partner)), c.next_step].filter(Boolean).join(' · ') });
       } else if (r.phased_churn) {
         o.inc[0].neg = -dec / 2; o.inc[1].neg = -dec / 2;
@@ -2723,9 +2723,9 @@
     });
     M.forEach((m, i) => {
       const sum = (c) => rows.reduce((t, r) => t + r.inc[i][c], 0) * 12;
-      const room = MONTH_NET[i] - sum('nob') - sum('neg'), raw = sum('live') + sum('ups');
+      const fx = rows.reduce((t, r) => t + (r.fixed ? r.inc[i].live : 0), 0) * 12; const room = MONTH_NET[i] - sum('nob') - sum('neg') - fx, raw = sum('live') + sum('ups') - fx;
       const f = raw > 0 ? Math.max(0, Math.min(1, room / raw)) : 1;
-      rows.forEach((r) => { r.inc[i].live *= f; r.inc[i].ups *= f; });
+      rows.forEach((r) => { if (r.fixed) return; r.inc[i].live *= f; r.inc[i].ups *= f; });
     });
     rows.forEach((o) => { let cur = o.dec; M.forEach((m, i) => { const x = o.inc[i]; cur = Math.max(0, cur + x.live + x.ups + x.nob + x.neg); o[m] = cur; }); o.add = (o.mar - o.dec) * 12; });
     const out = rows.filter((o) => [o.dec, o.jan, o.feb, o.mar].some((x) => Math.abs(x) >= 0.5)); out.unsized = rows.filter((r) => r.unsized).length; return out;
