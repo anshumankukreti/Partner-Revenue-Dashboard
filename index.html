@@ -194,7 +194,7 @@
   <header class="mrr-head" id="summary">
     <h1>Partnership Revenue Dashboard</h1>
     <p>December is projected at <b class="dash-skeleton" data-source="mrr_summary" data-field="oct_run_rate_arr" data-row="0">—</b> ARR (<b class="dash-skeleton" data-source="mrr_summary" data-field="oct_predicted" data-row="0">—</b> MRR), <b class="dash-skeleton" data-source="mrr_summary" data-field="arr_impact" data-row="0">—</b> ARR on November: <b class="dash-skeleton" data-source="mrr_summary" data-field="exp_arr" data-row="0">—</b> from expansion, <b class="dash-skeleton" data-source="mrr_summary" data-field="newob_arr" data-row="0">—</b> from new onboardings, <b class="dash-skeleton" data-source="mrr_summary" data-field="neg_arr" data-row="0">—</b> from churn and contraction.</p>
-    <p class="mrr-note">Sources: Finance Master Sheet (Sep–Oct) · Partner Repository (Nov closed, Dec plan, New OB) · Build Dec 23, 2026 (v58)</p>
+    <p class="mrr-note">Sources: Finance Master Sheet (Sep–Oct) · Partner Repository (Nov closed, Dec plan, New OB) · Build Dec 23, 2026 (v59)</p>
   </header>
 
   <section class="mrr-grid5" id="kpis">
@@ -2381,11 +2381,17 @@
       const url = CONFIG[name === 'finance_larr' ? 'finance' : name === 'finance_payments' ? 'payments' : name];
       if (SNAPSHOT_CSV[name] && (!url || url.includes('PASTE_'))) { const out = REG.loader[name].fn({ text: SNAPSHOT_CSV[name] }); STATE[name] = { status: 'ok', data: out.rows }; runCalcs(); notify(); return; }
       if (!url || url.includes('PASTE_')) throw new Error(name === 'induction' || name === 'finance_larr' || name === 'finance_payments' ? 'no CSV link set in CONFIG yet.' : 'its tab number (gid) isn’t set yet. Open the sheet, click that tab, copy the number after “#gid=” in the address bar, and paste it into RAG_GID near the top of the script in index.html.');
-      const res = await fetch(url + (url.includes('?') ? '&' : '?') + '_=' + Date.now(), { cache: 'no-store' });
-      if (!res.ok) throw new Error('the link returned HTTP ' + res.status + '. Check it is published to the web and opens in a private browser window.');
-      const text = await res.text();
-      if (/^\s*<!doctype html|<html/i.test(text)) throw new Error('the link returned a web page, not CSV. Publish the tab as “Comma-separated values (.csv)”, and make sure publishing isn’t limited to your organisation.');
-      const out = REG.loader[name].fn({ answer: { content: b64(text), title: SOURCE_NAMES[name] }, text });
+      let out, lastErr;
+      for (let k = 0; k < 3 && !out; k++) {
+        if (k) await new Promise((r) => setTimeout(r, 1500 * k));
+        const res = await fetch(url + (url.includes('?') ? '&' : '?') + '_=' + Date.now() + k, { cache: 'no-store' });
+        if (!res.ok) throw new Error('the link returned HTTP ' + res.status + '. Check it is published to the web and opens in a private browser window.');
+        const text = await res.text();
+        (window.__loadDebug = window.__loadDebug || {})[name] = { attempt: k, len: text.length, head: text.slice(0, 160) };
+        if (/^\s*<!doctype html|<html/i.test(text)) throw new Error('the link returned a web page, not CSV. Publish the tab as “Comma-separated values (.csv)”, and make sure publishing isn’t limited to your organisation.');
+        try { out = REG.loader[name].fn({ answer: { content: b64(text), title: SOURCE_NAMES[name] }, text }); } catch (e) { lastErr = e; }
+      }
+      if (!out) throw lastErr;
       STATE[name] = { status: 'ok', data: out.rows };
     } catch (e) {
       if ((name === 'induction' || name === 'finance_larr' || name === 'finance_payments') && /no CSV link|isn’t set/.test(e.message)) { STATE[name] = { status: 'ok', data: [] }; }
