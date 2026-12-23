@@ -194,7 +194,7 @@
   <header class="mrr-head" id="summary">
     <h1>Partnership Revenue Dashboard</h1>
     <p>December is projected at <b class="dash-skeleton" data-source="mrr_summary" data-field="oct_run_rate_arr" data-row="0">—</b> ARR (<b class="dash-skeleton" data-source="mrr_summary" data-field="oct_predicted" data-row="0">—</b> MRR), <b class="dash-skeleton" data-source="mrr_summary" data-field="arr_impact" data-row="0">—</b> ARR on November: <b class="dash-skeleton" data-source="mrr_summary" data-field="exp_arr" data-row="0">—</b> from expansion, <b class="dash-skeleton" data-source="mrr_summary" data-field="newob_arr" data-row="0">—</b> from new onboardings, <b class="dash-skeleton" data-source="mrr_summary" data-field="neg_arr" data-row="0">—</b> from churn and contraction.</p>
-    <p class="mrr-note">Sources: Finance Master Sheet (Sep–Oct) · Partner Repository (Nov closed, Dec plan, New OB) · Build Dec 23, 2026 (v51)</p>
+    <p class="mrr-note">Sources: Finance Master Sheet (Sep–Oct) · Partner Repository (Nov closed, Dec plan, New OB) · Build Dec 23, 2026 (v52)</p>
   </header>
 
   <section class="mrr-grid5" id="kpis">
@@ -3413,7 +3413,7 @@
 (() => {
 const root = document.querySelector('.mrr'); if (!root || document.getElementById('pfocus')) return;
 window.isRevenuePartner = (name) => { const fr = dash.data('fin_rev'); if (fr.status !== 'ok') return false; const k = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, ''), a = k(name);
-return fr.data.some((r) => { const b = k(r.partner), n = Math.min(8, a.length, b.length); return n >= 5 && a.slice(0, n) === b.slice(0, n) && (r.new_ob || ((r.oct_predicted || 0) + (r.sep_mrr || 0)) > 0); }); };
+return fr.data.some((r) => { const b = k(r.partner), n = Math.min(8, a.length, b.length); return n >= 5 && a.slice(0, n) === b.slice(0, n) && ((r.oct_predicted || 0) + (r.sep_mrr || 0)) > 0; }); };
 const box = document.createElement('section'); box.id = 'pfocus'; box.setAttribute('aria-label', 'Product focus');
 const K = (n) => (n >= 1e6 ? '$' + (n / 1e6).toFixed(2) + 'M' : n >= 1e3 ? '$' + Math.round(n / 1e3) + 'K' : '$' + Math.round(n));
 const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
