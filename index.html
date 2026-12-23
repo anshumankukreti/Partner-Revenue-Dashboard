@@ -194,7 +194,7 @@
   <header class="mrr-head" id="summary">
     <h1>Partnership Revenue Dashboard</h1>
     <p>December is projected at <b class="dash-skeleton" data-source="mrr_summary" data-field="oct_run_rate_arr" data-row="0">—</b> ARR (<b class="dash-skeleton" data-source="mrr_summary" data-field="oct_predicted" data-row="0">—</b> MRR), <b class="dash-skeleton" data-source="mrr_summary" data-field="arr_impact" data-row="0">—</b> ARR on November: <b class="dash-skeleton" data-source="mrr_summary" data-field="exp_arr" data-row="0">—</b> from expansion, <b class="dash-skeleton" data-source="mrr_summary" data-field="newob_arr" data-row="0">—</b> from new onboardings, <b class="dash-skeleton" data-source="mrr_summary" data-field="neg_arr" data-row="0">—</b> from churn and contraction.</p>
-    <p class="mrr-note">Sources: Finance Master Sheet (Sep–Oct) · Partner Repository (Nov closed, Dec plan, New OB) · Build Dec 23, 2026 (v50)</p>
+    <p class="mrr-note">Sources: Finance Master Sheet (Sep–Oct) · Partner Repository (Nov closed, Dec plan, New OB) · Build Dec 23, 2026 (v51)</p>
   </header>
 
   <section class="mrr-grid5" id="kpis">
@@ -2851,7 +2851,7 @@
     const conv = all.filter((r) => r.eng === 'Active conversation'), reach = all.filter((r) => r.eng === 'Reachout done'), inact = all.filter((r) => r.eng === 'Inactive');
     const card = (k, title, list, sub) => '<article class="mrr-card" data-eng="' + k + '"><h2>' + title + '</h2><div class="mrr-val">' + list.length + '</div><div class="mrr-sub">' + sub + '</div></article>';
     document.getElementById('eng-cards').innerHTML =
-      card('all', 'Total conversations', all, 'Every company on the pipeline sheet') +
+      card('all', 'Total conversations', all, 'Pipeline sheet, less partners already in revenue') +
       card('conv', 'Active conversations', conv, 'At least one meeting held (demo done, negotiation and beyond)') +
       card('reach', 'Reachout done', reach, 'First call or demo pending, communication started') +
       card('inact', 'Inactive', inact, 'Dropped, on hold, dormant or signed, or no contact yet');
@@ -2958,7 +2958,7 @@
   function rows() {
     const p = dash.data('pipeline_sheet'); if (p.status !== 'ok') return null;
     const d = Array.isArray(p.data) ? p.data : (p.data.rows || []);
-    return d.filter((r) => String(r.company || '').trim()).map((r) => {
+    return d.filter((r) => String(r.company || '').trim() && !(window.isRevenuePartner && window.isRevenuePartner(r.company))).map((r) => {
       const e = String(r.engagement || '').trim(); const st = String(r.status || '');
       const cl = String(r.closure_pct || '');
       return { ...r, eng: e === 'Active conversation' || e === 'Reachout done' ? e : 'Scheduled for M2', cat: String(r.partner_type || '').trim() || 'Not set',
@@ -3004,7 +3004,7 @@
     const kpi = (st, title, v, sub) => '<div class="pv-kpi" data-p="kpi||' + st + '"><div class="k">' + (st ? '<i class="sw" style="background:' + COL[st] + '"></i>' : '') + title + '</div><div class="v">' + v + '</div>' +
       '<div class="pv-mix">' + ST.map((s) => '<i style="flex:' + (st && s !== st ? 0.0001 : cnt(s)) + ';background:' + (st && s !== st ? 'var(--pv-track)' : COL[s]) + '"></i>').join('') + '</div><div class="s">' + sub + '</div></div>';
     document.getElementById('pv-kpis').innerHTML =
-      kpi('', 'Total conversations', n, 'Every company on the pipeline sheet') +
+      kpi('', 'Total conversations', n, 'Pipeline sheet, less partners already in revenue') +
       '<div class="pv-kpi" data-p="kpi||"><div class="k">Total potential ARR</div><div class="v">' + usd(all.reduce((t, r) => t + (r.potential_arr || 0), 0)) + '</div><div class="pv-mix">' + ST.map((s) => '<i style="flex:' + (all.filter((r) => r.eng === s).reduce((t, r) => t + (r.potential_arr || 0), 0) || 0.0001) + ';background:' + COL[s] + '"></i>').join('') + '</div><div class="s">All ' + n + ' companies · ' + all.filter((r) => !r.potential_arr).length + ' not sized yet</div></div>' +
       kpi(ST[0], 'Active conversations', cnt(ST[0]), Math.round(cnt(ST[0]) / n * 100) + '% · meeting held') +
       kpi(ST[1], 'Reachout done', cnt(ST[1]), Math.round(cnt(ST[1]) / n * 100) + '% · demo pending') +
@@ -3019,7 +3019,7 @@
     const cg = CONF.map((c) => { const rs = all.filter((r) => r.conf === c); return [c, sumArr(rs, ST[0]), sumArr(rs, ST[1]), rs.length, rs.filter((r) => !r.potential_arr).length, sumArr(rs, ST[2])]; }).filter((x) => x[3] > 0);
     const cmax = Math.max(1, ...cg.map((x) => x[1] + x[2] + x[5]));
     const totArr = all.reduce((t, r) => t + (r.potential_arr || 0), 0);
-    document.getElementById('pv-conf-sub').textContent = 'Every company on the pipeline sheet, ARR as written there: ' + usd(totArr) + ' across ' + n + ' companies (' + all.filter((r) => !r.potential_arr).length + ' not sized yet).';
+    document.getElementById('pv-conf-sub').textContent = 'Pipeline sheet less partners already counted as revenue (New OB or existing): ' + usd(totArr) + ' across ' + n + ' companies (' + all.filter((r) => !r.potential_arr).length + ' not sized yet).';
     const segA = (c, st, v, what) => (v ? '<span data-p="conf|' + esc(c) + '|' + st + '" data-t="' + esc(c) + ': ' + usd(v) + ' potential ARR, ' + what + '" style="width:' + (v / cmax * 100) + '%;background:' + COL[st] + '"></span>' : '');
     document.getElementById('pv-conf').innerHTML = cg.map(([c, a, b, k, uns, m]) => '<div class="pv-lab" data-p="conf|' + esc(c) + '|">' + esc(c) + '</div><div class="pv-bar">' +
       segA(c, ST[0], a, 'active conversations') + segA(c, ST[1], b, 'reachouts') + segA(c, ST[2], m, 'scheduled for M2') +
@@ -3412,6 +3412,8 @@
 <script>
 (() => {
 const root = document.querySelector('.mrr'); if (!root || document.getElementById('pfocus')) return;
+window.isRevenuePartner = (name) => { const fr = dash.data('fin_rev'); if (fr.status !== 'ok') return false; const k = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, ''), a = k(name);
+return fr.data.some((r) => { const b = k(r.partner), n = Math.min(8, a.length, b.length); return n >= 5 && a.slice(0, n) === b.slice(0, n) && (r.new_ob || ((r.oct_predicted || 0) + (r.sep_mrr || 0)) > 0); }); };
 const box = document.createElement('section'); box.id = 'pfocus'; box.setAttribute('aria-label', 'Product focus');
 const K = (n) => (n >= 1e6 ? '$' + (n / 1e6).toFixed(2) + 'M' : n >= 1e3 ? '$' + Math.round(n / 1e3) + 'K' : '$' + Math.round(n));
 const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
@@ -3431,7 +3433,7 @@ const opp = (r.exp_opp_mrr || 0) * 12, xs = String(r.cross_sell_product || '').s
 if (!xs.length) { if (opp) add('Studio AI', 'Expansion, product not named', 'e', r.partner, opp, ''); return; }
 xs.forEach((x) => { const n = nm(x); add(famOf(n, ''), n, 'e', r.partner, opp, xs.length > 1 ? 'full ARR under each of its ' + xs.length + ' products, counted once in totals' : ''); });
 });
-pl.data.filter((r) => String(r.company || '').trim()).forEach((r) => {
+pl.data.filter((r) => String(r.company || '').trim() && !window.isRevenuePartner(r.company)).forEach((r) => {
 const p = String(r.product || ''), ss = [r.sub_product, r.sub_product2].map((x) => String(x || '').trim()).filter(Boolean);
 if (!ss.length) return add(famOf('', p), 'Sub-product not set', 'p', r.company, r.potential_arr || 0, r.status || '');
 ss.forEach((s) => { const n = nm(s); add(famOf(n, p), n, 'p', r.company, r.potential_arr || 0, (r.status || '') + (ss.length > 1 ? ' · full ARR under each of its ' + ss.length + ' sub-products, counted once in totals' : '')); });
