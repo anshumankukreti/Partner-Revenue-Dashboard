@@ -194,7 +194,7 @@
   <header class="mrr-head" id="summary">
     <h1>Partnership Revenue Dashboard</h1>
     <p>December is projected at <b class="dash-skeleton" data-source="mrr_summary" data-field="oct_run_rate_arr" data-row="0">—</b> ARR (<b class="dash-skeleton" data-source="mrr_summary" data-field="oct_predicted" data-row="0">—</b> MRR), <b class="dash-skeleton" data-source="mrr_summary" data-field="arr_impact" data-row="0">—</b> ARR on November: <b class="dash-skeleton" data-source="mrr_summary" data-field="exp_arr" data-row="0">—</b> from expansion, <b class="dash-skeleton" data-source="mrr_summary" data-field="newob_arr" data-row="0">—</b> from new onboardings, <b class="dash-skeleton" data-source="mrr_summary" data-field="neg_arr" data-row="0">—</b> from churn and contraction.</p>
-    <p class="mrr-note">Sources: Finance Master Sheet (Sep–Oct) · Partner Repository (Nov closed, Dec plan, New OB) · Build Dec 23, 2026 (v54)</p>
+    <p class="mrr-note">Sources: Finance Master Sheet (Sep–Oct) · Partner Repository (Nov closed, Dec plan, New OB) · Build Dec 23, 2026 (v55)</p>
   </header>
 
   <section class="mrr-grid5" id="kpis">
@@ -1007,7 +1007,7 @@
       if (hi < 0) throw new Error('No “Company” header found on the Qualified L- Demo Done tab');
       const head = values[hi].map((h) => String(h || '').trim());
       const col = (re) => head.findIndex((h) => re.test(h));
-      const iCo = col(/^company$/i), iWeb = col(/^website/i), iPoc = col(/^poc$/i), iReg = col(/^region$/i), iType = col(/partner\/service type/i), iProd = col(/^product$/i), iSub = col(/^sub product$/i), iSub2 = col(/^sub product\s*-/i),
+      const iCo = col(/^company$/i), iWeb = col(/^website/i), iPoc = col(/^poc$/i), iReg = col(/^region$/i), iType = col(/partner\/service type/i), iProd = col(/^product$/i), iSub = col(/^sub product$/i), iSub2 = col(/^sub product\s*-/i), iGo = col(/^go-?live/i),
         iSt = col(/^status$/i), iComm = col(/^commercial status/i), iCl = col(/^closure %/i), iDemo = col(/^demo/i), iPilot = col(/pilot status/i), iRem = col(/^remarks|^notes/i), iArr = col(/^pot\w*ial arr/i),
         iSrc = col(/^source poc/i), iClo = col(/^closure poc/i), iNew = col(/^new closure poc/i), iNext = col(/^next steps/i), iHub = col(/hubspot/i), iEng = col(/^engagement$/i), iMeet = col(/^meetings held/i), iFirst = col(/^first meeting/i), iTouch = [col(/^last note/i), col(/^last email/i), col(/^last slack/i)];
       const engOf = (r) => { const e = at(r, iEng); if (['Active conversation', 'Reachout done', 'Scheduled for M2'].includes(e) && !engBroken) return e;
@@ -1015,7 +1015,7 @@
       const engBroken = values.slice(hi + 1).some((r) => iEng >= 0 && /^#/.test(String(r[iEng] || '')));
       const at = (r, i) => (i >= 0 ? String(r[i] || '').trim() : '');
       const rows = values.slice(hi + 1).filter((r) => at(r, iCo)).map((r) => ({
-        company: at(r, iCo), website: at(r, iWeb), poc: at(r, iPoc), region: at(r, iReg), partner_type: at(r, iType), product: at(r, iProd), sub_product: at(r, iSub), sub_product2: at(r, iSub2),
+        company: at(r, iCo), website: at(r, iWeb), poc: at(r, iPoc), region: at(r, iReg), partner_type: at(r, iType), product: at(r, iProd), sub_product: at(r, iSub), sub_product2: at(r, iSub2), go_live: at(r, iGo),
         status: at(r, iSt), commercial_status: at(r, iComm), closure_pct: at(r, iCl), demo_week: at(r, iDemo), pilot_status: at(r, iPilot), remarks: at(r, iRem),
         potential_arr: money(at(r, iArr)), source_poc: at(r, iSrc), closure_poc: at(r, iNew) || at(r, iClo), next_steps: at(r, iNext), engagement: engOf(r), meetings_held: Number(at(r, iMeet)) || 0, first_meeting: at(r, iFirst), hubspot: /^https?:/.test(at(r, iHub)) ? at(r, iHub) : '',
       }));
@@ -3402,16 +3402,18 @@
 </script>
 <style>
 #pfocus{--pf-e:#1e7b3c;--pf-p:#257de0;border:1px solid var(--color-border-line,#e3e7ec);border-radius:14px;padding:16px 18px;margin-top:14px;background:var(--color-panel,#fff)}
-#pfocus h3{margin:0;font-size:17px;font-weight:600}#pfocus .sub{margin:2px 0 10px;color:var(--color-fg-muted,#5a6875);font-size:13px}
+#pfocus h3{margin:0;font-size:17px;font-weight:600}#pfocus .sub,#pfocus .psum,#pfocus .pv small,#pfocus .px,#pfocus .pns{color:var(--color-fg-muted,#5a6875);font-size:12px}#pfocus .sub{margin:2px 0 10px;font-size:13px}
 #pfocus i.e,#pfocus i.p{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;background:var(--pf-e)}#pfocus i.p{background:var(--pf-p)}
-#pfocus .ptiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:6px 0 12px}#pfocus .pt{border:1px solid #e3e7ec;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column}
-#pfocus .pt span,#pfocus .pt small,#pfocus .pfh span,#pfocus .px{font-size:12px;color:var(--color-fg-muted,#5a6875)}#pfocus .pt b{font-size:24px;font-variant-numeric:tabular-nums}
-#pfocus .pmix{display:flex;gap:2px;height:26px;border-radius:8px;overflow:hidden}#pfocus .pmix span{display:flex;align-items:center;padding:0 8px;color:#fff;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;cursor:pointer}
-#pfocus .pfam{margin-top:14px}#pfocus .pfh{display:flex;align-items:center;gap:6px;font-size:14px;padding:4px 0;border-bottom:1px solid #eef1f4;cursor:pointer}#pfocus .pfh>i{width:10px;height:10px;border-radius:3px}#pfocus .pfh span{margin-left:auto}
-#pfocus .prow{display:grid;grid-template-columns:minmax(9rem,15rem) 1fr 7.5rem;gap:4px 10px;align-items:center;padding:4px 2px;cursor:pointer;border-radius:6px}#pfocus .prow:hover{background:color-mix(in srgb,currentColor 5%,transparent)}
-#pfocus .pl{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#pfocus .pb>div{height:9px;margin:2px 0}#pfocus .pb i{display:block;height:100%;border-radius:3px;min-width:3px}
-#pfocus .pn{display:flex;flex-direction:column;font-size:11.5px;font-variant-numeric:tabular-nums;line-height:1.4}#pfocus .px{padding:4px 8px 10px 12px;line-height:1.5}
-@media(max-width:700px){#pfocus .ptiles{grid-template-columns:1fr}}
+#pfocus .ptot{display:flex;gap:20px;flex-wrap:wrap;align-items:baseline;font-size:13px;margin:4px 0 12px}#pfocus .ptot b{font-size:20px;font-variant-numeric:tabular-nums}
+#pfocus .pss{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,26rem),1fr));gap:14px}#pfocus .studio{--fc:#257de0}#pfocus .vini{--fc:#7b5cd6}
+#pfocus .ps{border-radius:14px;padding:12px;background:color-mix(in srgb,var(--fc) 7%,transparent);border:1px solid color-mix(in srgb,var(--fc) 30%,transparent)}
+#pfocus .ps header{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:10px}#pfocus .ps h4{margin:0;font-size:20px;color:var(--fc)}
+#pfocus .psum{display:flex;gap:12px;flex-wrap:wrap}#pfocus .psum b{color:var(--color-fg,#14202b);font-size:14px}
+#pfocus .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(11rem,1fr));gap:8px}
+#pfocus .pc{background:var(--color-panel,#fff);border-radius:10px;padding:8px 10px;cursor:pointer;border:1px solid #e3e7ec}#pfocus .pc:hover,#pfocus .pc.on{border-color:var(--fc)}#pfocus .pc.on{grid-column:1/-1}
+#pfocus .pn{font-size:13px;font-weight:600;margin-bottom:6px;line-height:1.25}#pfocus .pv{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#pfocus .pv>div{border-radius:6px;padding:4px 6px;display:flex;flex-direction:column}#pfocus .pv .e{background:color-mix(in srgb,var(--pf-e) 9%,transparent);border-left:3px solid var(--pf-e)}#pfocus .pv .p{background:color-mix(in srgb,var(--pf-p) 9%,transparent);border-left:3px solid var(--pf-p)}
+#pfocus .pv b{font-size:15px;font-variant-numeric:tabular-nums}#pfocus .pxt{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}#pfocus .pxt th,#pfocus .pxt td{text-align:left;padding:4px 6px;border-bottom:1px solid #eef1f4}#pfocus .pxt th{color:var(--color-fg-muted,#5a6875);font-weight:600}#pfocus .pxt .n{text-align:right;font-variant-numeric:tabular-nums}#pfocus .pns{margin-top:10px;cursor:pointer}
 .mrr.jfm-mode #pfocus{display:none}
 </style>
 <script>
@@ -3432,7 +3434,7 @@ function draw() {
 place();
 const pl = dash.data('pipeline_sheet'), os = dash.data('ond_sheet');
 if (pl.status !== 'ok' || os.status !== 'ok') { box.innerHTML = '<h3>Product focus</h3><p class="sub">Loading…</p>'; return; }
-const G = new Map(), add = (fam, sub, side, name, v, note) => { const k = fam + '|' + sub, g = G.get(k) || { fam, sub, e: [], p: [] }; g[side].push({ name, v, note }); G.set(k, g); };
+const G = new Map(), add = (fam, sub, side, name, v, note, d) => { const k = fam + '|' + sub, g = G.get(k) || { fam, sub, e: [], p: [] }; g[side].push({ name, v, note, d }); G.set(k, g); };
 os.data.forEach((r) => {
 const opp = (r.exp_opp_mrr || 0) * 12, xs = String(r.cross_sell_product || '').split(/\n|;|,/).map((x) => x.replace(/^[\s\-•]+/, '').trim()).filter(Boolean);
 if (!xs.length) { if (opp) add('Studio AI', 'Expansion, product not named', 'e', r.partner, opp, ''); return; }
@@ -3440,26 +3442,25 @@ xs.forEach((x) => { const n = nm(x); add(famOf(n, ''), n, 'e', r.partner, opp, x
 });
 pl.data.filter((r) => String(r.company || '').trim() && !window.isRevenuePartner(r.company)).forEach((r) => {
 const p = String(r.product || ''), ss = [r.sub_product, r.sub_product2].map((x) => String(x || '').trim()).filter(Boolean);
-if (!ss.length) return add(famOf('', p), 'Sub-product not set', 'p', r.company, r.potential_arr || 0, r.status || '');
-ss.forEach((s) => { const n = nm(s); add(famOf(n, p), n, 'p', r.company, r.potential_arr || 0, (r.status || '') + (ss.length > 1 ? ' · full ARR under each of its ' + ss.length + ' sub-products, counted once in totals' : '')); });
+if (!ss.length) return add(famOf('', p), 'Sub-product not set', 'p', r.company, r.potential_arr || 0, r.status || '', r.go_live);
+ss.forEach((s) => { const n = nm(s); add(famOf(n, p), n, 'p', r.company, r.potential_arr || 0, (r.status || '') + (ss.length > 1 ? ' · full ARR under each of its ' + ss.length + ' sub-products, counted once in totals' : ''), r.go_live); });
 });
 const FO = ['Studio AI', 'Vini AI', 'Studio AI + Vini AI', 'Product not set'];
 const rows = [...G.values()].sort((a, b) => FO.indexOf(a.fam) - FO.indexOf(b.fam) || (sm(b.e) + sm(b.p)) - (sm(a.e) + sm(a.p)));
 const uq = (a) => new Set(a.map((x) => x.name)).size;
-const E = rows.flatMap((g) => g.e), P = rows.flatMap((g) => g.p), mx = Math.max(1, ...rows.map((g) => Math.max(sm(g.e), sm(g.p))));
-const FC = { 'Studio AI': '#257de0', 'Vini AI': '#7b5cd6', 'Studio AI + Vini AI': '#3aa18a', 'Product not set': '#b9b9b9' };
-const tile = (l, v, s) => '<div class="pt"><span>' + l + '</span><b>' + v + '</b><small>' + s + '</small></div>';
-const fams = FO.map((f) => { const rs = rows.filter((g) => g.fam === f), e = rs.flatMap((g) => g.e), p = rs.flatMap((g) => g.p); return { f, rs, e, p, t: sm(e) + sm(p) }; }).filter((x) => x.rs.length);
-const tot = sm(E) + sm(P), bar = (v, c) => (v ? '<i style="width:' + (v / mx * 100) + '%;background:' + c + '"></i>' : '');
-const lst = (e, p) => '<div class="px">' + (e.length ? '<b>Existing:</b> ' + e.sort((a, b) => b.v - a.v).map((x) => esc(x.name) + ' ' + K(x.v)).join(', ') + '<br>' : '') + (p.length ? '<b>Pipeline:</b> ' + p.sort((a, b) => b.v - a.v).map((x) => esc(x.name) + ' ' + (x.v ? K(x.v) : 'not sized') + (x.note ? ' · ' + esc(x.note) : '')).join(', ') : '') + '</div>';
-let h = '<h3>Product focus: existing partners vs new pipeline</h3><p class="sub">Expansion ARR (OND tab) vs pipeline potential ARR, by product. Two products on one company: full ARR on each, counted once in totals. Click for names.</p>' +
-'<div class="ptiles">' + tile('<i class="e"></i>Existing partners', K(sm(E)), uq(E) + ' partners · expansion ARR') + tile('<i class="p"></i>New pipeline', K(sm(P)), uq(P) + ' prospects · potential ARR') + tile('Total potential ARR', K(tot), 'each company counted once') + '</div>' +
-'<div class="pmix">' + fams.map((x) => '<span data-k="' + esc(x.f) + '" style="flex:' + (x.t || 0.001) + ';background:' + FC[x.f] + '" title="' + x.f + ': ' + K(x.t) + '">' + (x.t / (tot || 1) > 0.12 ? x.f + ' ' + K(x.t) : '') + '</span>').join('') + '</div>';
-fams.forEach((x) => {
-h += '<div class="pfam"><div class="pfh" data-k="' + esc(x.f) + '"><i style="background:' + FC[x.f] + '"></i><b>' + x.f + '</b><span>' + K(x.t) + ' · ' + uq(x.e) + ' partners · ' + uq(x.p) + ' prospects</span></div>' + (open === x.f ? lst(x.e, x.p) : '');
-x.rs.forEach((g) => { const k = x.f + '|' + g.sub;
-h += '<div class="prow" data-k="' + esc(k) + '"><div class="pl">' + esc(g.sub) + '</div><div class="pb"><div>' + bar(sm(g.e), 'var(--pf-e)') + '</div><div>' + bar(sm(g.p), 'var(--pf-p)') + '</div></div><div class="pn"><span><i class="e"></i>' + (g.e.length ? K(sm(g.e)) + ' · ' + uq(g.e) : '—') + '</span><span><i class="p"></i>' + (g.p.length ? K(sm(g.p)) + ' · ' + uq(g.p) : '—') + '</span></div></div>' + (open === k ? lst(g.e, g.p) : ''); });
-h += '</div>'; });
+const E = rows.flatMap((g) => g.e), P = rows.flatMap((g) => g.p);
+const pl2 = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+const half = (a, c, w) => '<div class="' + c + '">' + (a.length ? '<b>' + K(sm(a)) + '</b><small>' + pl2(uq(a), w) + '</small>' : '<b>—</b><small>none</small>') + '</div>';
+const fd = (s) => { const d = new Date(String(s).slice(0, 10) + 'T00:00:00'); return isNaN(d) ? esc(s) : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); };
+const lst = (e, p) => '<table class="pxt"><tr><th>Name</th><th>Type</th><th class="n">ARR</th><th>Go-live</th></tr>' + e.map((x) => ({ ...x, t: 'Partner · expansion' })).concat(p.map((x) => ({ ...x, t: 'Prospect · new' }))).sort((a, b) => b.v - a.v).map((x) => '<tr><td>' + esc(x.name) + '</td><td>' + x.t + '</td><td class="n">' + (x.v ? K(x.v) : 'not sized') + '</td><td>' + (x.d ? fd(x.d) : '—') + '</td></tr>').join('') + '</table>';
+const sec = (f, t, c) => { const rs = rows.filter((g) => g.fam === f); if (!rs.length) return ''; const e = rs.flatMap((g) => g.e), p = rs.flatMap((g) => g.p);
+return '<section class="ps ' + c + '"><header><h4>' + t + '</h4><div class="psum"><span><i class="e"></i><b>' + K(sm(e)) + '</b> expansion · ' + pl2(uq(e), 'partner') + '</span><span><i class="p"></i><b>' + K(sm(p)) + '</b> new · ' + pl2(uq(p), 'prospect') + '</span></div></header><div class="pgrid">' +
+rs.map((g) => { const k = f + '|' + g.sub; return '<div class="pc' + (open === k ? ' on' : '') + '" data-k="' + esc(k) + '"><div class="pn">' + esc(g.sub) + '</div><div class="pv">' + half(g.e, 'e', 'partner') + half(g.p, 'p', 'prospect') + '</div>' + (open === k ? lst(g.e, g.p) : '') + '</div>'; }).join('') + '</div></section>'; };
+const ns = rows.filter((g) => g.fam === 'Product not set').flatMap((g) => g.p);
+let h = '<h3>Product focus: existing partners vs new pipeline</h3><p class="sub">Expansion ARR (existing partners) and new potential ARR (pipeline) per sub-product, with counts; two products on one company count once in totals. Click a card for names, ARR and go-live.</p>' +
+'<div class="ptot"><span>Total <b>' + K(sm(E) + sm(P)) + '</b></span><span><i class="e"></i>Expansion <b>' + K(sm(E)) + '</b> · ' + pl2(uq(E), 'partner') + '</span><span><i class="p"></i>New <b>' + K(sm(P)) + '</b> · ' + pl2(uq(P), 'prospect') + '</span></div>' +
+'<div class="pss">' + sec('Studio AI', 'Studio', 'studio') + sec('Vini AI', 'Vini', 'vini') + '</div>' +
+(ns.length ? '<div class="pns" data-k="Product not set">Product not set on the pipeline sheet: ' + pl2(uq(ns), 'prospect') + ', ' + K(sm(ns)) + (open === 'Product not set' ? lst([], ns) : '') + '</div>' : '');
 box.innerHTML = h;
 box.querySelectorAll('[data-k]').forEach((el) => { el.onclick = () => { open = open === el.dataset.k ? null : el.dataset.k; draw(); }; });
 }
