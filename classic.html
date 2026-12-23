@@ -194,7 +194,7 @@
   <header class="mrr-head" id="summary">
     <h1>Partnership Revenue Dashboard</h1>
     <p>December is projected at <b class="dash-skeleton" data-source="mrr_summary" data-field="oct_run_rate_arr" data-row="0">—</b> ARR (<b class="dash-skeleton" data-source="mrr_summary" data-field="oct_predicted" data-row="0">—</b> MRR), <b class="dash-skeleton" data-source="mrr_summary" data-field="arr_impact" data-row="0">—</b> ARR on November: <b class="dash-skeleton" data-source="mrr_summary" data-field="exp_arr" data-row="0">—</b> from expansion, <b class="dash-skeleton" data-source="mrr_summary" data-field="newob_arr" data-row="0">—</b> from new onboardings, <b class="dash-skeleton" data-source="mrr_summary" data-field="neg_arr" data-row="0">—</b> from churn and contraction.</p>
-    <p class="mrr-note">Sources: Finance Master Sheet (Sep–Oct) · Partner Repository (Nov closed, Dec plan, New OB) · Build Dec 23, 2026 (v55)</p>
+    <p class="mrr-note">Sources: Finance Master Sheet (Sep–Oct) · Partner Repository (Nov closed, Dec plan, New OB) · Build Dec 23, 2026 (v56)</p>
   </header>
 
   <section class="mrr-grid5" id="kpis">
@@ -3157,7 +3157,8 @@
 #pfocus .ps{border-radius:14px;padding:12px;background:color-mix(in srgb,var(--fc) 7%,transparent);border:1px solid color-mix(in srgb,var(--fc) 30%,transparent)}
 #pfocus .ps header{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:10px}#pfocus .ps h4{margin:0;font-size:20px;color:var(--fc)}
 #pfocus .psum{display:flex;gap:12px;flex-wrap:wrap}#pfocus .psum b{color:var(--color-fg,#14202b);font-size:14px}
-#pfocus .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(11rem,1fr));gap:8px}
+#pfocus .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr));grid-auto-flow:dense;gap:8px}#pfocus .pc{display:flex;flex-direction:column}#pfocus .pc .pv{flex:1}#pfocus .pv>div{justify-content:center}
+#pfocus .pc.xl{grid-column:span 2;grid-row:span 2}#pfocus .pc.xl .pn{font-size:16px}#pfocus .pc.xl .pv b{font-size:26px}#pfocus .pc.l{grid-column:span 2}#pfocus .pc.l .pv b{font-size:19px}#pfocus .pc:not(.l):not(.xl) .pv b{font-size:13px}
 #pfocus .pc{background:var(--color-panel,#fff);border-radius:10px;padding:8px 10px;cursor:pointer;border:1px solid #e3e7ec}#pfocus .pc:hover,#pfocus .pc.on{border-color:var(--fc)}#pfocus .pc.on{grid-column:1/-1}
 #pfocus .pn{font-size:13px;font-weight:600;margin-bottom:6px;line-height:1.25}#pfocus .pv{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 #pfocus .pv>div{border-radius:6px;padding:4px 6px;display:flex;flex-direction:column}#pfocus .pv .e{background:color-mix(in srgb,var(--pf-e) 9%,transparent);border-left:3px solid var(--pf-e)}#pfocus .pv .p{background:color-mix(in srgb,var(--pf-p) 9%,transparent);border-left:3px solid var(--pf-p)}
@@ -3194,7 +3195,7 @@ if (!ss.length) return add(famOf('', p), 'Sub-product not set', 'p', r.company, 
 ss.forEach((s) => { const n = nm(s); add(famOf(n, p), n, 'p', r.company, r.potential_arr || 0, (r.status || '') + (ss.length > 1 ? ' · full ARR under each of its ' + ss.length + ' sub-products, counted once in totals' : ''), r.go_live); });
 });
 const FO = ['Studio AI', 'Vini AI', 'Studio AI + Vini AI', 'Product not set'];
-const rows = [...G.values()].sort((a, b) => FO.indexOf(a.fam) - FO.indexOf(b.fam) || (sm(b.e) + sm(b.p)) - (sm(a.e) + sm(a.p)));
+const rows = [...G.values()].sort((a, b) => FO.indexOf(a.fam) - FO.indexOf(b.fam) || (sm(b.e) + sm(b.p)) - (sm(a.e) + sm(a.p)) || (b.e.length + b.p.length) - (a.e.length + a.p.length));
 const uq = (a) => new Set(a.map((x) => x.name)).size;
 const E = rows.flatMap((g) => g.e), P = rows.flatMap((g) => g.p);
 const pl2 = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
@@ -3203,7 +3204,7 @@ const fd = (s) => { const d = new Date(String(s).slice(0, 10) + 'T00:00:00'); re
 const lst = (e, p) => '<table class="pxt"><tr><th>Name</th><th>Type</th><th class="n">ARR</th><th>Go-live</th></tr>' + e.map((x) => ({ ...x, t: 'Partner · expansion' })).concat(p.map((x) => ({ ...x, t: 'Prospect · new' }))).sort((a, b) => b.v - a.v).map((x) => '<tr><td>' + esc(x.name) + '</td><td>' + x.t + '</td><td class="n">' + (x.v ? K(x.v) : 'not sized') + '</td><td>' + (x.d ? fd(x.d) : '—') + '</td></tr>').join('') + '</table>';
 const sec = (f, t, c) => { const rs = rows.filter((g) => g.fam === f); if (!rs.length) return ''; const e = rs.flatMap((g) => g.e), p = rs.flatMap((g) => g.p);
 return '<section class="ps ' + c + '"><header><h4>' + t + '</h4><div class="psum"><span><i class="e"></i><b>' + K(sm(e)) + '</b> expansion · ' + pl2(uq(e), 'partner') + '</span><span><i class="p"></i><b>' + K(sm(p)) + '</b> new · ' + pl2(uq(p), 'prospect') + '</span></div></header><div class="pgrid">' +
-rs.map((g) => { const k = f + '|' + g.sub; return '<div class="pc' + (open === k ? ' on' : '') + '" data-k="' + esc(k) + '"><div class="pn">' + esc(g.sub) + '</div><div class="pv">' + half(g.e, 'e', 'partner') + half(g.p, 'p', 'prospect') + '</div>' + (open === k ? lst(g.e, g.p) : '') + '</div>'; }).join('') + '</div></section>'; };
+rs.map((g) => ({ g, s: ((sm(g.e) + sm(g.p)) / (sm(e) + sm(p) || 1) + (uq(g.e) + uq(g.p)) / (uq(e) + uq(p) || 1)) / 2 })).sort((a, b) => b.s - a.s).map(({ g, s }) => { const k = f + '|' + g.sub; return '<div class="pc' + (s >= 0.18 ? ' xl' : s >= 0.08 ? ' l' : '') + (open === k ? ' on' : '') + '" data-k="' + esc(k) + '"><div class="pn">' + esc(g.sub) + '</div><div class="pv">' + half(g.e, 'e', 'partner') + half(g.p, 'p', 'prospect') + '</div>' + (open === k ? lst(g.e, g.p) : '') + '</div>'; }).join('') + '</div></section>'; };
 const ns = rows.filter((g) => g.fam === 'Product not set').flatMap((g) => g.p);
 let h = '<h3>Product focus: existing partners vs new pipeline</h3><p class="sub">Expansion ARR (existing partners) and new potential ARR (pipeline) per sub-product, with counts; two products on one company count once in totals. Click a card for names, ARR and go-live.</p>' +
 '<div class="ptot"><span>Total <b>' + K(sm(E) + sm(P)) + '</b></span><span><i class="e"></i>Expansion <b>' + K(sm(E)) + '</b> · ' + pl2(uq(E), 'partner') + '</span><span><i class="p"></i>New <b>' + K(sm(P)) + '</b> · ' + pl2(uq(P), 'prospect') + '</span></div>' +
