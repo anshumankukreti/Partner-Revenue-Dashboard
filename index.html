@@ -194,7 +194,7 @@
   <header class="mrr-head" id="summary">
     <h1>Partnership Revenue Dashboard</h1>
     <p>December is projected at <b class="dash-skeleton" data-source="mrr_summary" data-field="oct_run_rate_arr" data-row="0">—</b> ARR (<b class="dash-skeleton" data-source="mrr_summary" data-field="oct_predicted" data-row="0">—</b> MRR), <b class="dash-skeleton" data-source="mrr_summary" data-field="arr_impact" data-row="0">—</b> ARR on November: <b class="dash-skeleton" data-source="mrr_summary" data-field="exp_arr" data-row="0">—</b> from expansion, <b class="dash-skeleton" data-source="mrr_summary" data-field="newob_arr" data-row="0">—</b> from new onboardings, <b class="dash-skeleton" data-source="mrr_summary" data-field="neg_arr" data-row="0">—</b> from churn and contraction.</p>
-    <p class="mrr-note">Sources: Finance Master Sheet (Sep–Oct) · Partner Repository (Nov closed, Dec plan, New OB) · Build Dec 23, 2026 (v59)</p>
+    <p class="mrr-note">Sources: Finance Master Sheet (Sep–Oct) · Partner Repository (Nov closed, Dec plan, New OB) · Build Dec 23, 2026 (v60)</p>
   </header>
 
   <section class="mrr-grid5" id="kpis">
@@ -2621,7 +2621,7 @@
 </style>
 <section id="jfm" aria-label="January to March plan">
   <div class="jfm-cards" id="jfm-cards"></div>
-  <p class="jfm-rule"><b>How the plan is built:</b> net ARR add paced $400K → $525K → $650K (Jan → Mar). <b>Expansion:</b> partners live last month, Sep→Dec velocity + upsell / cross-sell, confidence above 50%. <b>New OB:</b> full potential ARR from the current month (no ramp). <b>Confidence:</b> repository, pipeline, Arali, HubSpot. Click any number to see its partners.</p>
+  <p class="jfm-rule"><b>How the plan is built:</b> March exit fixed at $3.58M ARR; the gap from December is added in the ratio 400 : 525 : 650 (Jan → Mar), with expansion and New OB scaled together to fit (partners won in December are not scaled). <b>Expansion:</b> partners live last month, Sep→Dec velocity + upsell / cross-sell, confidence above 50%. <b>New OB:</b> full potential ARR from the current month (no ramp). <b>Confidence:</b> repository, pipeline, Arali, HubSpot. Click any number to see its partners.</p>
   <div class="mrr-sec" id="jfm-targets" style="display:none">
     <h2 class="mrr-subhead">Plan vs Mar'27 exit targets</h2>
     <div class="mrr-chips" id="jfm-case" role="group" aria-label="Target case" style="margin-top:.6rem"></div>
@@ -2654,7 +2654,7 @@
   window.addEventListener('hashchange', setView);
 
   // Net ARR added per month the plan is paced to (Jan, Feb, Mar)
-  const MONTH_NET = [400000, 525000, 650000];
+  const MAR_EXIT = 3580000, PACE = [400, 525, 650];
   // HubSpot last activity on pipeline / new-OB accounts (read Dec 10, 2026)
   const HUBSPOT = { useautofocus: '2026-12-09', chollickphoto: '2026-12-01', onsitelot: '2026-12-09', ezeecredit: '2026-12-07', synergypartner: '2026-11-26', iad: '2026-12-08', volie: '2026-12-03', agileauto: '2026-12-10', acvauction: '2026-12-07', clientcommand: '2026-10-27', strategicsource: '2026-11-23' };
   // Targets: "Final - Member-wise Mar exit" tab, Partnership OND Targets sheet (ARR added per month)
@@ -2729,9 +2729,10 @@
     });
     M.forEach((m, i) => {
       const sum = (c) => rows.reduce((t, r) => t + r.inc[i][c], 0) * 12;
-      const fx = rows.reduce((t, r) => t + (r.fixed ? r.inc[i].live : 0), 0) * 12; const room = MONTH_NET[i] - sum('nob') - sum('neg') - fx, raw = sum('live') + sum('ups') - fx;
+      const fx = rows.reduce((t, r) => t + (r.fixed ? r.inc[i].live : 0), 0) * 12, gap = MAR_EXIT - rows.reduce((t, r) => t + r.dec, 0) * 12;
+      const room = gap * PACE[i] / PACE.reduce((x, y) => x + y, 0) - sum('neg') - fx, raw = sum('live') + sum('ups') + sum('nob') - fx;
       const f = raw > 0 ? Math.max(0, Math.min(1, room / raw)) : 1;
-      rows.forEach((r) => { if (r.fixed) return; r.inc[i].live *= f; r.inc[i].ups *= f; });
+      rows.forEach((r) => { if (r.fixed) return; r.inc[i].live *= f; r.inc[i].ups *= f; r.inc[i].nob *= f; });
     });
     rows.forEach((o) => { let cur = o.dec; M.forEach((m, i) => { const x = o.inc[i]; cur = Math.max(0, cur + x.live + x.ups + x.nob + x.neg); o[m] = cur; }); o.add = (o.mar - o.dec) * 12; });
     const out = rows.filter((o) => [o.dec, o.jan, o.feb, o.mar].some((x) => Math.abs(x) >= 0.5)); out.unsized = rows.filter((r) => r.unsized).length; return out;
@@ -3140,7 +3141,7 @@
     '<div class="vz-card"><h3 id="vz-bh">ARR movement by month</h3><p class="sub">Every month split into expansion, new OB, churn or contraction, and net. Click a bar or a number to see the partners behind it.</p>' +
     '<div class="vz-legend"><span><i style="background:var(--vz-exp)"></i>Expansion</span><span><i style="background:var(--vz-nob)"></i>New OB</span><span><i style="background:var(--vz-neg)"></i>Churn / contraction</span><span><i style="background:var(--vz-net)"></i>Net</span></div>' +
     '<div id="vz-bars"></div><div class="vz-vals" id="vz-vals"></div></div>' +
-    '<div class="vz-card"><h3>Last 3 months: January to March plan</h3><p class="sub" id="vz-qsub">Net ARR add paced $400K → $525K → $650K. Click a month or a line for the partners in it.</p><div class="vz-q" id="vz-q"></div></div>' +
+    '<div class="vz-card"><h3>Last 3 months: January to March plan</h3><p class="sub" id="vz-qsub">Paced to a $3.58M March exit. Click a month or a line for the partners in it.</p><div class="vz-q" id="vz-q"></div></div>' +
     '<div class="vz-grid"><div class="vz-card"><h3 id="vz-mh">Largest partner moves</h3><p class="sub">ARR change on the month before. Click a bar for the partner’s month-by-month story.</p><div class="vz-rows" id="vz-moves"></div></div>' +
     '<div class="vz-card"><h3 id="vz-th">Where the ARR sits</h3><p class="sub">Largest partners by ARR in the selected month. Click a bar for the story.</p><div class="vz-rows" id="vz-top"></div></div></div>';
   const nav = sum.querySelector('nav'); (nav || sum.querySelector('h1')).after(viz);
