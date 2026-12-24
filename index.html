@@ -194,7 +194,7 @@
   <header class="mrr-head" id="summary">
     <h1>Partnership Revenue Dashboard</h1>
     <p>December is projected at <b class="dash-skeleton" data-source="mrr_summary" data-field="oct_run_rate_arr" data-row="0">—</b> ARR (<b class="dash-skeleton" data-source="mrr_summary" data-field="oct_predicted" data-row="0">—</b> MRR), <b class="dash-skeleton" data-source="mrr_summary" data-field="arr_impact" data-row="0">—</b> ARR on November: <b class="dash-skeleton" data-source="mrr_summary" data-field="exp_arr" data-row="0">—</b> from expansion, <b class="dash-skeleton" data-source="mrr_summary" data-field="newob_arr" data-row="0">—</b> from new onboardings, <b class="dash-skeleton" data-source="mrr_summary" data-field="neg_arr" data-row="0">—</b> from churn and contraction.</p>
-    <p class="mrr-note">Sources: Finance Master Sheet (Sep–Nov) · Partner Repository (Dec plan, New OB) · Build Dec 24, 2026 (v61)</p>
+    <p class="mrr-note">Sources: Finance Master Sheet (Sep–Nov) · Partner Repository (Dec plan, New OB) · Build Dec 24, 2026 (v62)</p>
   </header>
 
   <section class="mrr-grid5" id="kpis">
@@ -1018,7 +1018,7 @@
       const col = (re) => head.findIndex((h) => re.test(h));
       const iCo = col(/^company$/i), iWeb = col(/^website/i), iPoc = col(/^poc$/i), iReg = col(/^region$/i), iType = col(/partner\/service type/i), iProd = col(/^product$/i), iSub = col(/^sub product$/i), iSub2 = col(/^sub product\s*-/i), iGo = col(/^go-?live/i),
         iSt = col(/^status$/i), iComm = col(/^commercial status/i), iCl = col(/^closure %/i), iDemo = col(/^demo/i), iPilot = col(/pilot status/i), iRem = col(/^remarks|^notes/i), iArr = col(/^pot\w*ial arr/i),
-        iSrc = col(/^source poc/i), iClo = col(/^closure poc/i), iNew = col(/^new closure poc/i), iNext = col(/^next steps/i), iHub = col(/hubspot/i), iEng = col(/^engagement$/i), iMeet = col(/^meetings held/i), iFirst = col(/^first meeting/i), iTouch = [col(/^last note/i), col(/^last email/i), col(/^last slack/i)];
+        iSrc = col(/^source poc/i), iClo = col(/^closure poc/i), iNew = col(/^new closure poc/i), iNext = col(/^next steps/i), iHub = col(/hubspot/i), iEng = col(/^engagement$/i), iMeet = col(/^meetings held/i), iFirst = col(/^first meeting/i), iAuth = col(/^level of authority/i), iResp = col(/^last response/i), iTouch = [col(/^last note/i), col(/^last email/i), col(/^last slack/i)];
       // “Last Note / Call (HubSpot)” starts with its date, e.g. “14 Dec 2026 · …”
       const noteDay = (t) => { const m = /^(\d{1,2}) ([A-Z][a-z]{2})[a-z]* (\d{4})/.exec(t), k = m ? 'JanFebMarAprMayJunJulAugSepOctNovDec'.indexOf(m[2]) / 3 : -1; return k >= 0 ? m[3] + '-' + String(k + 1).padStart(2, '0') + '-' + m[1].padStart(2, '0') : ''; };
       const engOf = (r) => { const e = at(r, iEng); if (['Active conversation', 'Reachout done', 'Scheduled for M2'].includes(e) && !engBroken) return e;
@@ -1028,7 +1028,7 @@
       const rows = values.slice(hi + 1).filter((r) => at(r, iCo)).map((r) => ({
         company: at(r, iCo), website: at(r, iWeb), poc: at(r, iPoc), region: at(r, iReg), partner_type: at(r, iType), product: at(r, iProd), sub_product: at(r, iSub), sub_product2: at(r, iSub2), go_live: at(r, iGo),
         status: at(r, iSt), commercial_status: at(r, iComm), closure_pct: at(r, iCl), demo_week: at(r, iDemo), pilot_status: at(r, iPilot), remarks: at(r, iRem),
-        potential_arr: money(at(r, iArr)), source_poc: at(r, iSrc), closure_poc: at(r, iNew) || at(r, iClo), next_steps: at(r, iNext), engagement: engOf(r), meetings_held: Number(at(r, iMeet)) || 0, first_meeting: at(r, iFirst), crm_last_entry: noteDay(at(r, iTouch[0])), hubspot: /^https?:/.test(at(r, iHub)) ? at(r, iHub) : '',
+        potential_arr: money(at(r, iArr)), source_poc: at(r, iSrc), closure_poc: at(r, iNew) || at(r, iClo), next_steps: at(r, iNext), engagement: engOf(r), meetings_held: Number(at(r, iMeet)) || 0, first_meeting: at(r, iFirst), authority: at(r, iAuth), last_response: at(r, iResp), has_authority: iAuth >= 0, has_last_response: iResp >= 0, crm_last_entry: noteDay(at(r, iTouch[0])), hubspot: /^https?:/.test(at(r, iHub)) ? at(r, iHub) : '',
       }));
       return { rows, meta: [{ label: 'Tab', value: 'Qualified L- Demo Done' }] };
     },
@@ -3573,5 +3573,66 @@ dash.onData(draw); draw(); load(); setInterval(load, 15 * 60 * 1000);
 </script>
 
 
+<style>
+#lauth{margin-top:1.6rem}#lauth .sub{color:var(--color-fg-muted,#5a6875);font-size:13px;margin:4px 0 12px}
+#lauth .mrr-chips{margin-bottom:.7rem}#lauth .la-x td,#lauth .la-x th{text-align:center}#lauth .la-x td:first-child,#lauth .la-x th:first-child{text-align:left}
+#lauth .la-x button{font:inherit;font-weight:600;min-width:2.6rem;padding:3px 10px;border-radius:8px;border:1px solid transparent;cursor:pointer;color:inherit;font-variant-numeric:tabular-nums;background:color-mix(in srgb,#257de0 calc(var(--h,0)*1%),transparent)}
+#lauth .la-x button:hover,#lauth .la-x button:focus-visible{border-color:currentColor}#lauth .la-x button[aria-pressed=true]{outline:2px solid currentColor;outline-offset:1px}
+#lauth .la-x .z{color:var(--color-fg-muted,#8a94a0)}#lauth .la-x tr.tot td{font-weight:600;border-top:2px solid var(--color-border-line,#e3e7ec)}
+#lauth .la-x td{vertical-align:middle}#lauth td.name{white-space:normal;min-width:9rem}
+#lauth .la-h{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin:1.1rem 0 .4rem;font-size:14px}#lauth .la-h button{font:inherit;font-size:12px;padding:2px 10px;border-radius:999px;border:1px solid var(--color-border-line,#ccc);background:transparent;color:inherit;cursor:pointer}
+#lauth small{color:var(--color-fg-muted,#5a6875);display:block;font-size:11px}
+</style>
+<script>
+(() => {
+// Leads still in the funnel where outreach is done or commercials are not shared yet:
+// category x level of authority, then company x last response. Never shows contact names or message text.
+const pipe = document.getElementById('pipeline'); if (!pipe || document.getElementById('lauth')) return;
+const box = document.createElement('section'); box.id = 'lauth'; box.className = 'mrr-sec'; box.setAttribute('aria-label', 'Leads by category and level of authority'); pipe.after(box);
+const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+const LV = ['Decision Maker', 'Influencer', 'Other', 'Not recorded'];
+const level = (s) => /decision/i.test(s) ? LV[0] : /influenc/i.test(s) ? LV[1] : /other/i.test(s) ? LV[2] : LV[3];
+const HOW = ['Replied by email', 'Replied on Slack', 'Replied on LinkedIn', 'Replied to outreach', 'Joined a call', 'Accepted the invite', 'No reply yet'];
+const MO = 'janfebmaraprmayjunjulaugsepoctnovdec';
+const resp = (s) => { const m = /^(\d{1,2}) ([A-Za-z]{3})[a-z]* (\d{4})/.exec(s || ''), k = m ? MO.indexOf(m[2].toLowerCase()) / 3 : -1;
+return { day: m && Number.isInteger(k) && k >= 0 ? Date.UTC(+m[3], k, +m[1]) : null, how: HOW.find((h) => String(s || '').toLowerCase().includes(h.toLowerCase())) || '' }; };
+const cat = (s) => { const t = String(s || '').trim(); return /^data intel/i.test(t) ? 'Data Intelligence' : t || 'Not set'; };
+const F = [['all', 'All these leads'], ['out', 'Outreach done'], ['com', 'Commercials not shared']];
+let f = 'all', pick = null;
+const stage = (s) => /signed and closed|^closed/i.test(s) ? 'Signed' : /drop|hold|not interested/i.test(s) ? 'Dropped / hold' : /agreement/i.test(s) ? 'Agreement' : /commercial|negotiat/i.test(s) ? 'Commercial' : /review|test/i.test(s) ? 'Testing' : /intro|demo done/i.test(s) ? 'Demo done' : /dormant/i.test(s) ? 'Dormant' : /reach/i.test(s) ? 'Reachout done' : 'Not set';
+function rows() { const p = dash.data('pipeline_sheet'); if (p.status !== 'ok') return p;
+const seen = new Set();
+return { status: 'ok', data: (Array.isArray(p.data) ? p.data : p.data.rows || []).filter((r) => { const k = String(r.company || '').toLowerCase().replace(/[^a-z0-9]/g, ''); return k && !seen.has(k) && seen.add(k); }).map((r) => ({ ...r, stage: stage(r.status) })).filter((r) => !['Signed', 'Dropped / hold'].includes(r.stage)).map((r) => { const v = resp(r.last_response), a = String(r.authority || '');
+return { co: r.company, cat: cat(r.partner_type), lv: level(a), byTitle: /by title/i.test(a), stage: r.stage, out: r.stage === 'Reachout done', com: !/shared|signed|paid|payment/i.test(String(r.commercial_status || '').replace(/not shared/i, '')), day: v.day, how: v.how, hasA: r.has_authority, hasR: r.has_last_response }; }).filter((r) => r.out || r.com) }; }
+function draw() {
+const R = rows(), title = '<h2 class="mrr-sech">Leads by category and level of authority</h2>';
+if (R.status !== 'ok') { box.innerHTML = title + '<p class="sub">' + (R.status === 'error' ? 'Could not load the pipeline sheet.' : 'Loading…') + '</p>'; return; }
+const all = R.data, L = all.filter((r) => f === 'all' || r[f]);
+const n = (c, l) => L.filter((r) => (c == null || r.cat === c) && (l == null || r.lv === l)).length;
+const cats = [...new Set(L.map((r) => r.cat))].sort((a, b) => n(b) - n(a) || a.localeCompare(b)), cols = LV.filter((l) => l !== 'Other' || n(null, l));
+const mx = Math.max(1, ...cats.flatMap((c) => cols.map((l) => n(c, l))));
+const cell = (c, l, heat) => { const v = n(c, l), on = pick && pick.c === c && pick.l === l; return '<td>' + (v ? '<button type="button" data-c="' + esc(c == null ? '' : c) + '" data-l="' + esc(l == null ? '' : l) + '" aria-pressed="' + !!on + '" aria-label="' + esc((c || 'All categories') + ', ' + (l || 'all levels') + ': ' + v + ' leads') + '" style="--h:' + (heat ? Math.round(10 + v / mx * 35) : 0) + '">' + v + '</button>' : '<span class="z">–</span>') + '</td>'; };
+const noA = all.length && !all[0].hasA, noR = all.length && !all[0].hasR, bt = L.filter((r) => r.byTitle).length;
+let h = title + '<p class="sub">Leads still in the funnel (not signed, dropped or on hold) where outreach is done or commercials are not shared yet, live from the pipeline sheet. Click a number to list its companies.' +
+(noA ? ' The sheet has no “Level of Authority” column yet, so every lead shows as not recorded.' : ' Level of authority is the Authority field on the HubSpot deal' + (bt ? '; ' + bt + ' lead' + (bt === 1 ? '' : 's') + ' without one ' + (bt === 1 ? 'is' : 'are') + ' set from the contact’s job title' : '') + '.') + '</p>' +
+'<div class="mrr-chips" role="group" aria-label="Which leads">' + F.map(([k, t]) => '<button type="button" data-f="' + k + '" aria-pressed="' + (f === k) + '">' + t + ' · ' + all.filter((r) => k === 'all' || r[k]).length + '</button>').join('') + '</div>' +
+'<div class="mrr-tbox"><table class="mrr-tbl la-x"><thead><tr><th>Category</th>' + cols.map((l) => '<th>' + l + '</th>').join('') + '<th>Total</th></tr></thead><tbody>' +
+cats.map((c) => '<tr><td>' + esc(c) + '</td>' + cols.map((l) => cell(c, l, l !== 'Not recorded')).join('') + cell(c, null) + '</tr>').join('') + '<tr class="tot"><td>Total</td>' + cols.map((l) => cell(null, l)).join('') + cell(null, null) + '</tr></tbody></table></div>';
+const S = L.filter((r) => !pick || ((pick.c == null || r.cat === pick.c) && (pick.l == null || r.lv === pick.l))).sort((a, b) => (b.day || 0) - (a.day || 0) || a.co.localeCompare(b.co));
+const now = new Date(), today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+const ago = (d) => { const k = Math.round((today - d) / 864e5); return k <= 0 ? 'today' : k === 1 ? '1 day ago' : k + ' days ago'; };
+h += '<div class="la-h" id="lauth-list"><b>Company vs last response</b><span>' + (pick ? esc([pick.c, pick.l].filter(Boolean).join(' · ') || F.find((x) => x[0] === f)[1]) : F.find((x) => x[0] === f)[1]) + ' · ' + S.length + '</span>' + (pick ? '<button type="button" data-clear>Show all</button>' : '') + '</div>' +
+'<p class="sub" style="margin-top:0">The lead’s own latest reply or call, not our last follow-up; most recent first.' + (noR ? ' The sheet has no “Last Response” column yet.' : '') + '</p>' +
+'<div class="mrr-tbox"><table class="mrr-tbl"><thead><tr><th>#</th><th>Company</th><th>Last response</th><th>How</th><th>Category</th><th>Level of authority</th><th>Stage</th><th>Commercials</th></tr></thead><tbody>' +
+S.map((r, i) => '<tr><td class="mrr-sn">' + (i + 1) + '</td><td class="name">' + esc(r.co) + '</td><td>' + (r.day ? new Date(r.day).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) + '<small>' + ago(r.day) + '</small>' : r.how === 'No reply yet' ? 'No reply yet' : r.how ? 'Date not recorded' : 'Not recorded') + '</td><td>' + (r.how && r.how !== 'No reply yet' ? esc(r.how) : '—') + '</td><td>' + esc(r.cat) + '</td><td>' + r.lv + (r.byTitle ? '<small>by job title</small>' : '') + '</td><td>' + esc(r.stage) + '</td><td>' + (r.com ? 'Not shared' : 'Shared') + '</td></tr>').join('') +
+(S.length ? '' : '<tr><td colspan="8">No leads in this view.</td></tr>') + '</tbody></table></div>';
+box.innerHTML = h;
+box.querySelectorAll('[data-f]').forEach((b) => { b.onclick = () => { f = b.dataset.f; pick = null; draw(); }; });
+box.querySelectorAll('[data-c]').forEach((b) => { b.onclick = () => { const q = { c: b.dataset.c || null, l: b.dataset.l || null }; pick = pick && pick.c === q.c && pick.l === q.l ? null : q; draw(); if (pick) document.getElementById('lauth-list').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }; });
+const cl = box.querySelector('[data-clear]'); if (cl) cl.onclick = () => { pick = null; draw(); };
+}
+dash.onData(draw); draw();
+})();
+</script>
 </body>
 </html>
