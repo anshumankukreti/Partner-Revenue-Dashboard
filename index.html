@@ -194,7 +194,7 @@
   <header class="mrr-head" id="summary">
     <h1>Partnership Revenue Dashboard</h1>
     <p>December is projected at <b class="dash-skeleton" data-source="mrr_summary" data-field="oct_run_rate_arr" data-row="0">—</b> ARR (<b class="dash-skeleton" data-source="mrr_summary" data-field="oct_predicted" data-row="0">—</b> MRR), <b class="dash-skeleton" data-source="mrr_summary" data-field="arr_impact" data-row="0">—</b> ARR on November: <b class="dash-skeleton" data-source="mrr_summary" data-field="exp_arr" data-row="0">—</b> from expansion, <b class="dash-skeleton" data-source="mrr_summary" data-field="newob_arr" data-row="0">—</b> from new onboardings, <b class="dash-skeleton" data-source="mrr_summary" data-field="neg_arr" data-row="0">—</b> from churn and contraction.</p>
-    <p class="mrr-note">Sources: Finance Master Sheet (Sep–Nov) · Partner Repository (Dec plan, New OB) · Build Dec 24, 2026 (v63)</p>
+    <p class="mrr-note">Sources: Finance Master Sheet (Sep–Nov) · Partner Repository (Dec plan, New OB) · Build Dec 24, 2026 (v64)</p>
   </header>
 
   <section class="mrr-grid5" id="kpis">
@@ -3585,7 +3585,7 @@ dash.onData(draw); draw(); load(); setInterval(load, 15 * 60 * 1000);
 #lauth .la-x button:hover{filter:brightness(1.12);text-decoration:underline}#lauth .la-x button:focus-visible,#lauth .la-x button[aria-pressed=true]{outline:2px solid currentColor;outline-offset:2px}#lauth .la-x button.b:focus-visible,#lauth .la-x button.b[aria-pressed=true]{outline-color:var(--color-fg,#1b1a18)}
 #lauth .la-x tr.tot td{border-top:2px solid var(--color-border-line,#e3e7ec);font-weight:600}
 #lauth td.name{white-space:normal;min-width:9rem}
-#lauth .la-h{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin:1.1rem 0 .4rem;font-size:14px}#lauth .la-h button{font:inherit;font-size:12px;padding:2px 10px;border-radius:999px;border:1px solid var(--color-border-line,#ccc);background:transparent;color:inherit;cursor:pointer}
+#lauth .la-h{scroll-margin-top:72px;display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin:1.1rem 0 .4rem;font-size:14px}#lauth .la-h button{font:inherit;font-size:12px;padding:2px 10px;border-radius:999px;border:1px solid var(--color-border-line,#ccc);background:transparent;color:inherit;cursor:pointer}
 #lauth small{color:var(--color-fg-muted,#5a6875);display:block;font-size:11px}
 </style>
 <script>
@@ -3638,7 +3638,7 @@ S.map((r, i) => '<tr><td class="mrr-sn">' + (i + 1) + '</td><td class="name">' +
 (S.length ? '' : '<tr><td colspan="9">No leads in this view.</td></tr>') + '</tbody></table></div>';
 box.innerHTML = h;
 box.querySelectorAll('[data-f]').forEach((b) => { b.onclick = () => { f = b.dataset.f; pick = null; draw(); }; });
-box.querySelectorAll('[data-c]').forEach((b) => { b.onclick = () => { const q = { c: b.dataset.c || null, l: b.dataset.l || null }; pick = pick && pick.c === q.c && pick.l === q.l ? null : q; draw(); if (pick) document.getElementById('lauth-list').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }; });
+box.querySelectorAll('[data-c]').forEach((b) => { b.onclick = () => { const q = { c: b.dataset.c || null, l: b.dataset.l || null }; pick = pick && pick.c === q.c && pick.l === q.l ? null : q; draw(); if (pick) document.getElementById('lauth-list').scrollIntoView({ behavior: 'smooth', block: 'start' }); }; });
 const cl = box.querySelector('[data-clear]'); if (cl) cl.onclick = () => { pick = null; draw(); };
 }
 dash.onData(draw); draw();
