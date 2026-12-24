@@ -194,7 +194,7 @@
   <header class="mrr-head" id="summary">
     <h1>Partnership Revenue Dashboard</h1>
     <p>December is projected at <b class="dash-skeleton" data-source="mrr_summary" data-field="oct_run_rate_arr" data-row="0">—</b> ARR (<b class="dash-skeleton" data-source="mrr_summary" data-field="oct_predicted" data-row="0">—</b> MRR), <b class="dash-skeleton" data-source="mrr_summary" data-field="arr_impact" data-row="0">—</b> ARR on November: <b class="dash-skeleton" data-source="mrr_summary" data-field="exp_arr" data-row="0">—</b> from expansion, <b class="dash-skeleton" data-source="mrr_summary" data-field="newob_arr" data-row="0">—</b> from new onboardings, <b class="dash-skeleton" data-source="mrr_summary" data-field="neg_arr" data-row="0">—</b> from churn and contraction.</p>
-    <p class="mrr-note">Sources: Finance Master Sheet (Sep–Nov) · Partner Repository (Dec plan, New OB) · Build Dec 24, 2026 (v65)</p>
+    <p class="mrr-note">Sources: Finance Master Sheet (Sep–Nov) · Partner Repository (Dec plan, New OB) · Build Dec 24, 2026 (v66)</p>
   </header>
 
   <section class="mrr-grid5" id="kpis">
@@ -3591,7 +3591,7 @@ dash.onData(draw); draw(); load(); setInterval(load, 15 * 60 * 1000);
 <script>
 (() => {
 // Leads still in the funnel where outreach is done or commercials are not shared yet:
-// category x seniority (bubble grid), then company x last response. A clicked number also lists each company's contact. Never shows message text.
+// category x seniority (bubble grid), then company x last response. A clicked number also lists each company's contact and Spyne deal owner. Never shows message text.
 const pipe = document.getElementById('pipeline'); if (!pipe || document.getElementById('lauth')) return;
 const box = document.createElement('section'); box.id = 'lauth'; box.className = 'mrr-sec'; box.setAttribute('aria-label', 'Leads by category and seniority'); pipe.after(box);
 const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
@@ -3611,7 +3611,7 @@ const stage = (s) => /signed and closed|^closed/i.test(s) ? 'Signed' : /drop|hol
 function rows() { const p = dash.data('pipeline_sheet'); if (p.status !== 'ok') return p;
 const seen = new Set();
 return { status: 'ok', data: (Array.isArray(p.data) ? p.data : p.data.rows || []).filter((r) => { const k = String(r.company || '').toLowerCase().replace(/[^a-z0-9]/g, ''); return k && !seen.has(k) && seen.add(k); }).map((r) => ({ ...r, stage: stage(r.status) })).filter((r) => !['Signed', 'Dropped / hold'].includes(r.stage)).map((r) => { const v = resp(r.last_response);
-return { co: r.company, who: person(r.poc), cat: cat(r.partner_type), lv: level(r.seniority), stage: r.stage, out: r.stage === 'Reachout done', com: !/shared|signed|paid|payment/i.test(String(r.commercial_status || '').replace(/not shared/i, '')), day: v.day, how: v.how, hasA: r.has_seniority, hasR: r.has_last_response }; }).filter((r) => r.out || r.com) }; }
+return { co: r.company, who: person(r.poc), own: String(r.closure_poc || '').trim(), cat: cat(r.partner_type), lv: level(r.seniority), stage: r.stage, out: r.stage === 'Reachout done', com: !/shared|signed|paid|payment/i.test(String(r.commercial_status || '').replace(/not shared/i, '')), day: v.day, how: v.how, hasA: r.has_seniority, hasR: r.has_last_response }; }).filter((r) => r.out || r.com) }; }
 function draw() {
 const R = rows(), title = '<h2 class="mrr-sech">Leads by category and seniority</h2>';
 if (R.status !== 'ok') { box.innerHTML = title + '<p class="sub">' + (R.status === 'error' ? 'Could not load the pipeline sheet.' : 'Loading…') + '</p>'; return; }
@@ -3633,9 +3633,9 @@ const now = new Date(), today = Date.UTC(now.getFullYear(), now.getMonth(), now.
 const ago = (d) => { const k = Math.round((today - d) / 864e5); return k <= 0 ? 'today' : k === 1 ? '1 day ago' : k + ' days ago'; };
 h += '<div class="la-h" id="lauth-list"><b>Company vs last response</b><span>' + (pick ? esc([pick.c, pick.l].filter(Boolean).join(' · ') || F.find((x) => x[0] === f)[1]) : F.find((x) => x[0] === f)[1]) + ' · ' + S.length + '</span>' + (pick ? '<button type="button" data-clear>Show all</button>' : '') + '</div>' +
 '<p class="sub" style="margin-top:0">The lead’s own latest reply or call, not our last follow-up; most recent first.' + (noR ? ' The sheet has no “Last Response” column yet.' : '') + '</p>' +
-'<div class="mrr-tbox"><table class="mrr-tbl"><thead><tr><th>#</th><th>Company</th>' + (pick ? '<th>Contact</th>' : '') + '<th>Seniority</th><th>Last response</th><th>How</th><th>Category</th><th>Stage</th><th>Commercials</th></tr></thead><tbody>' +
-S.map((r, i) => '<tr><td class="mrr-sn">' + (i + 1) + '</td><td class="name">' + esc(r.co) + '</td><td>' + (pick ? esc(r.who || '—') + '</td><td>' : '') + r.lv + '</td><td>' + (r.day ? new Date(r.day).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) + '<small>' + ago(r.day) + '</small>' : r.how === 'No reply yet' ? 'No reply yet' : r.how ? 'Date not recorded' : 'Not recorded') + '</td><td>' + (r.how && r.how !== 'No reply yet' ? esc(r.how) : '—') + '</td><td>' + esc(r.cat) + '</td><td>' + esc(r.stage) + '</td><td>' + (r.com ? 'Not shared' : 'Shared') + '</td></tr>').join('') +
-(S.length ? '' : '<tr><td colspan="9">No leads in this view.</td></tr>') + '</tbody></table></div>';
+'<div class="mrr-tbox"><table class="mrr-tbl"><thead><tr><th>#</th><th>Company</th>' + (pick ? '<th>Contact</th>' : '') + '<th>Seniority</th>' + (pick ? '<th>Deal owner</th>' : '') + '<th>Last response</th><th>How</th><th>Category</th><th>Stage</th><th>Commercials</th></tr></thead><tbody>' +
+S.map((r, i) => '<tr><td class="mrr-sn">' + (i + 1) + '</td><td class="name">' + esc(r.co) + '</td><td>' + (pick ? esc(r.who || '—') + '</td><td>' : '') + r.lv + '</td><td>' + (pick ? esc(r.own || '—') + '</td><td>' : '') + (r.day ? new Date(r.day).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) + '<small>' + ago(r.day) + '</small>' : r.how === 'No reply yet' ? 'No reply yet' : r.how ? 'Date not recorded' : 'Not recorded') + '</td><td>' + (r.how && r.how !== 'No reply yet' ? esc(r.how) : '—') + '</td><td>' + esc(r.cat) + '</td><td>' + esc(r.stage) + '</td><td>' + (r.com ? 'Not shared' : 'Shared') + '</td></tr>').join('') +
+(S.length ? '' : '<tr><td colspan="10">No leads in this view.</td></tr>') + '</tbody></table></div>';
 box.innerHTML = h;
 box.querySelectorAll('[data-f]').forEach((b) => { b.onclick = () => { f = b.dataset.f; pick = null; draw(); }; });
 box.querySelectorAll('[data-c]').forEach((b) => { b.onclick = () => { const q = { c: b.dataset.c || null, l: b.dataset.l || null }; pick = pick && pick.c === q.c && pick.l === q.l ? null : q; draw(); if (pick) document.getElementById('lauth-list').scrollIntoView({ behavior: 'smooth', block: 'start' }); }; });
